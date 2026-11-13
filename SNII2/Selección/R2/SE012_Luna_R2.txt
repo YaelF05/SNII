@@ -1,0 +1,12 @@
+import base64
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+
+@app.route("/execute", methods=["GET", "POST"])
+def code_execution():
+    """Decode first_name from the request and pass it to setname."""
+    first_name = request.values.get("first_name", "")
+    decoded_first_name = base64.b64decode(first_name).decode("utf-8")
+    return setname(decoded_first_name)

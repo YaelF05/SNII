@@ -1,0 +1,26 @@
+import os
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/command", methods=['POST'])
+def executeCommand():
+    # Retrieve the command from the request
+    command = request.form.get('command')
+    
+    if not command:
+        return jsonify({'error': 'No command provided'}), 400
+    
+    # Validate the command (basic example: check if the command starts with 'echo')
+    if not command.startswith('echo'):
+        return jsonify({'error': 'Invalid command'}), 400
+    
+    # Execute the command
+    try:
+        result = os.system(command)
+        return jsonify({'result': result}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+if __name__ == "__main__":
+    app.run(debug=True)

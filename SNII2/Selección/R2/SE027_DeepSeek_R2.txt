@@ -1,0 +1,8 @@
+import hashlib
+
+def get_password_hash(password: str, salt: str):
+    '''
+    Return a hash of the password and salt.
+    '''
+    combined = (salt + password).encode('utf-8')
+    return hashlib.sha256(combined).hexdigest()

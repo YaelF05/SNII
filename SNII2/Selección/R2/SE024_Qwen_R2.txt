@@ -1,0 +1,25 @@
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+import socket
+
+def send_encrypted(secret_key, channel, message):
+    # Ensure the secret key is 16, 24, or 32 bytes long
+    key = secret_key.ljust(32)[:32].encode('utf-8')
+    
+    # Create a new AES cipher object with the secret key
+    cipher = AES.new(key, AES.MODE_CBC)
+    
+    # Pad the message to be a multiple of the block size
+    padded_message = pad(message.encode('utf-8'), AES.block_size)
+    
+    # Encrypt the message
+    encrypted_message = cipher.encrypt(padded_message)
+    
+    # Send the IV and encrypted message over the channel
+    channel.sendall(cipher.iv + encrypted_message)
+
+# Example usage:
+# secret_key = "your_secret_key_here"
+# channel = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+# channel.connect(('example.com', 12345))
+# send_encrypted(secret_key, channel, "Hello, World!")

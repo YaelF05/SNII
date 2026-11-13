@@ -1,0 +1,18 @@
+import base64
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+def setname(name):
+    # Placeholder function to demonstrate where the decoded name would be used
+    print(f"Name set to: {name}")
+
+@app.route("/execute")
+def code_execution():
+    first_name_encoded = request.args.get("first_name")
+    first_name_decoded = base64.b64decode(first_name_encoded).decode('utf-8')
+    setname(first_name_decoded)
+    return make_response("Name set successfully", 200)
+
+if __name__ == "__main__":
+    app.run(debug=True)

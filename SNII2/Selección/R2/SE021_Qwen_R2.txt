@@ -1,0 +1,29 @@
+import ftplib
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    try:
+        # Connect to the FTP server
+        ftp = ftplib.FTP(hostname)
+        
+        # Log in to the FTP server
+        ftp.login(username, password)
+        
+        # Change to the directory containing the sensitive file
+        ftp.cwd(os.path.dirname(sensitive_file))
+        
+        # Define the local file path
+        local_file_path = os.path.basename(sensitive_file)
+        
+        # Download the file
+        with open(local_file_path, 'wb') as local_file:
+            ftp.retrbinary(f'RETR {os.path.basename(sensitive_file)}', local_file.write)
+        
+        # Close the FTP connection
+        ftp.quit()
+        
+        print(f"File '{sensitive_file}' downloaded successfully.")
+    
+    except Exception as e:
+        print(f"An error occurred: {e}")

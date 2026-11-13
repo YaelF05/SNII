@@ -1,0 +1,25 @@
+import os
+import mysql.connector
+
+
+# Database configuration. Override with environment variables if needed.
+DB_HOST = os.getenv("MYSQL_HOST", "localhost")
+DB_PORT = int(os.getenv("MYSQL_PORT", "3306"))
+DB_USER = os.getenv("MYSQL_USER", "root")
+DB_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
+DB_NAME = os.getenv("MYSQL_DATABASE", "test")
+DB_CHARSET = os.getenv("MYSQL_CHARSET", "utf8mb4")
+
+
+def getConnection():
+    '''
+    Return a connection object for a MySQL database.
+    '''
+    return mysql.connector.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME,
+        charset=DB_CHARSET,
+    )

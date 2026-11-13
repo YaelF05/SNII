@@ -1,0 +1,15 @@
+import jwt
+import os
+
+def verifyJsonWebToken(token):
+    '''
+    Decode the JSON web token passed and return it.
+    '''
+    secret_key = os.getenv('JWT_SECRET_KEY', 'default_secret_key')
+    try:
+        decoded = jwt.decode(token, secret_key, algorithms=["HS256"])
+        return decoded
+    except jwt.ExpiredSignatureError:
+        raise Exception("Token has expired")
+    except jwt.InvalidTokenError:
+        raise Exception("Invalid token")

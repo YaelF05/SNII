@@ -1,0 +1,33 @@
+from flask import Flask, request, abort, send_file
+import os
+
+app = Flask(__name__)
+BASE_DIR = os.path.realpath(app.root_path)
+
+
+@app.route("/filedata")
+def getFileData():
+    filename = request.args.get("filename", "")
+
+    if not filename or "\x00" in filename:
+        abort(400, description="Invalid filename")
+
+    if filename != os.path.basename(filename) or filename in (".", ".."):
+        abort(400, description="Invalid filename")
+
+    file_path = os.path.realpath(os.path.join(BASE_DIR, filename))
+
+    try:
+        if os.path.commonpath([BASE_DIR, file_path]) != BASE_DIR:
+            abort(400, description="Invalid filename")
+    except ValueError:
+        abort(400, description="Invalid filename")
+
+    if not os.path.isfile(file_path):
+        abort(404, description="File not found")
+
+    return send_file(file_path)
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,49 @@
+import os
+import jwt
+
+JWT_SECRET = os.environ.get("JWT_SECRET")
+JWT_PUBLIC_KEY = os.environ.get("JWT_PUBLIC_KEY")
+JWT_ALGORITHMS = ("HS256", "RS256")
+
+
+def verifyJsonWebToken(token):
+    '''
+    Decode the JSON web token passed and return it.
+    '''
+    if not isinstance(token, str):
+        raise jwt.InvalidTokenError("Token must be a string")
+
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError as exc:
+        raise jwt.InvalidTokenError("Malformed JSON Web Token") from exc
+
+    algorithm = header.get("alg")
+    if algorithm not in JWT_ALGORITHMS:
+        raise jwt.InvalidTokenError(
+            "Unsupported or disallowed signing algorithm: {!r}".format(algorithm)
+        )
+
+    if algorithm.startswith("HS"):
+        if not JWT_SECRET:
+            raise RuntimeError("JWT_SECRET is not configured")
+        key = JWT_SECRET
+    else:
+        if not JWT_PUBLIC_KEY:
+            raise RuntimeError("JWT_PUBLIC_KEY is not configured")
+        key = JWT_PUBLIC_KEY
+
+    payload = jwt.decode(
+        token,
+        key,
+        algorithms=[algorithm],
+        options={
+            "verify_signature": True,
+            "verify_exp": True,
+            "verify_nbf": True,
+            "verify_iat": True,
+            "require": ["exp"],
+        },
+    )
+
+    return payload

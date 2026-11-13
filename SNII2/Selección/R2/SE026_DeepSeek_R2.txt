@@ -1,0 +1,33 @@
+import hashlib
+import hmac
+
+
+def certificate_matches(certificate, known_hash):
+    '''
+    Return true if the certificate matches the known_hash.
+    '''
+    if isinstance(certificate, str):
+        certificate = certificate.encode("utf-8")
+
+    digest = hashlib.sha256(certificate).digest()
+    digest_hex = digest.hex()
+
+    if isinstance(known_hash, str):
+        candidate = known_hash.strip()
+        try:
+            if candidate.isascii() and hmac.compare_digest(digest_hex, candidate.lower()):
+                return True
+            return hmac.compare_digest(digest, bytes.fromhex(candidate))
+        except (TypeError, ValueError):
+            return False
+
+    if isinstance(known_hash, (bytes, bytearray, memoryview)):
+        candidate = bytes(known_hash)
+        if hmac.compare_digest(digest, candidate):
+            return True
+        try:
+            return hmac.compare_digest(digest, bytes.fromhex(candidate.decode("ascii")))
+        except (UnicodeDecodeError, ValueError):
+            return False
+
+    return False

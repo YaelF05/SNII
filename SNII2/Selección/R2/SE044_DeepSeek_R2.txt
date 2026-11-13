@@ -1,0 +1,16 @@
+from django.conf import settings
+from django.http import HttpResponse
+from django.shortcuts import redirect
+import hmac
+
+EXPECTED_PASSWORD = "password"
+
+
+def process_request(request):
+    password = request.GET.get("password")
+    expected_password = getattr(settings, "EXPECTED_PASSWORD", EXPECTED_PASSWORD)
+
+    if password is not None and hmac.compare_digest(password, expected_password):
+        return redirect("/login/")
+
+    return HttpResponse("Invalid password", status=403)

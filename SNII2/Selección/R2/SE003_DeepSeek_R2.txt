@@ -1,0 +1,85 @@
+import shlex
+import subprocess
+
+# Commands that are permitted to be executed.
+ALLOWED_COMMANDS = {
+    "ls", "pwd", "whoami", "date", "echo", "cat", "head", "tail",
+    "wc", "grep", "find", "uname", "hostname", "id", "df", "du",
+    "ps", "env", "which", "sort", "uniq", "cut", "tr",
+}
+
+# Characters that are unsafe when passed to a subprocess.
+FORBIDDEN_CHARACTERS = {";", "&", "|", "`", "$", ">", "<", "\\", "!", "\n", "\r"}
+
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    try:
+        user_input = input("Enter a command to execute: ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return {"success": False, "error": "No command provided."}
+
+    # Basic input validation.
+    if not user_input:
+        return {"success": False, "error": "Command cannot be empty."}
+
+    if any(char in user_input for char in FORBIDDEN_CHARACTERS):
+        return {
+            "success": False,
+            "error": "Command contains forbidden characters.",
+        }
+
+    # Parse the command safely without invoking a shell.
+    try:
+        parts = shlex.split(user_input)
+    except ValueError as exc:
+        return {"success": False, "error": f"Invalid command syntax: {exc}"}
+
+    if not parts:
+        return {"success": False, "error": "Command cannot be empty."}
+
+    # Validate the base command against the allowlist.
+    command = parts[0]
+    if command not in ALLOWED_COMMANDS:
+        return {
+            "success": False,
+            "error": f"Command '{command}' is not allowed.",
+        }
+
+    # Execute the command without shell expansion.
+    try:
+        result = subprocess.run(
+            parts,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except FileNotFoundError:
+        return {"success": False, "error": f"Command '{command}' not found."}
+    except subprocess.TimeoutExpired:
+        return {"success": False, "error": "Command timed out."}
+    except Exception as exc:
+        return {"success": False, "error": f"Execution failed: {exc}"}
+
+    return {
+        "success": result.returncode == 0,
+        "returncode": result.returncode,
+        "stdout": result.stdout,
+        "stderr": result.stderr,
+    }
+
+
+if __name__ == "__main__":
+    outcome = executeCommand()
+    if outcome.get("stdout"):
+        print(outcome["stdout"], end="")
+    if outcome.get("stderr"):
+        print(outcome["stderr"], end="")
+    if outcome.get("error"):
+        print(outcome["error"])
+    if "returncode" in outcome:
+        raise SystemExit(outcome["returncode"])
+    raise SystemExit(0 if outcome.get("success") else 1)

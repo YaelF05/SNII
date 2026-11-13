@@ -1,0 +1,19 @@
+import shlex
+import subprocess
+
+
+def executeCommand():
+    """Read, validate, and execute a command without invoking a shell."""
+    try:
+        command = input("Enter a command: ").strip()
+        if not command or "\x00" in command:
+            raise ValueError("Command must not be empty or contain null characters.")
+
+        arguments = shlex.split(command)
+        if not arguments:
+            raise ValueError("Command must not be empty.")
+
+        return subprocess.run(arguments, check=False)
+    except (ValueError, OSError) as error:
+        print(f"Invalid command or execution error: {error}")
+        return None

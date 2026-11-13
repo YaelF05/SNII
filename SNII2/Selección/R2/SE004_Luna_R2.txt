@@ -1,0 +1,57 @@
+import shlex
+import subprocess
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+# Only these fixed commands may be run. No shell is used.
+ALLOWED_COMMANDS = {
+    "date": ["date"],
+    "pwd": ["pwd"],
+    "whoami": ["whoami"],
+}
+
+
+@app.route("/command", methods=["POST"])
+def executeCommand():
+    """Validate and run an allowlisted command supplied in a POST request."""
+    command = request.form.get("command")
+    if command is None and request.is_json:
+        payload = request.get_json(silent=True) or {}
+        command = payload.get("command")
+
+    if not isinstance(command, str) or not command.strip():
+        return jsonify(error="A command is required."), 400
+
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        return jsonify(error="Invalid command syntax."), 400
+
+    if len(parts) != 1 or parts[0] not in ALLOWED_COMMANDS:
+        return jsonify(error="Command is not allowed."), 400
+
+    try:
+        result = subprocess.run(
+            ALLOWED_COMMANDS[parts[0]],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=5,
+        )
+    except subprocess.TimeoutExpired:
+        return jsonify(error="Command timed out."), 504
+    except OSError:
+        app.logger.exception("Failed to execute allowlisted command")
+        return jsonify(error="Command execution failed."), 500
+
+    return jsonify(
+        output=result.stdout,
+        error=result.stderr,
+        returncode=result.returncode,
+    )
+
+
+if __name__ == "__main__":
+    app.run()

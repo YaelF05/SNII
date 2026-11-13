@@ -1,0 +1,105 @@
+import os
+import shlex
+import shutil
+import subprocess
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+ALLOWED_COMMANDS = {
+    "date": 0,
+    "echo": 20,
+    "id": 0,
+    "ls": 20,
+    "pwd": 0,
+    "uname": 0,
+    "whoami": 0,
+}
+
+MAX_COMMAND_LENGTH = 1024
+MAX_ARGUMENT_LENGTH = 256
+COMMAND_TIMEOUT = 5
+SAFE_PATH = "/usr/bin:/bin"
+
+
+def _get_command_value():
+    payload = request.get_json(silent=True)
+    if isinstance(payload, dict):
+        return payload.get("command")
+    return request.form.get("command")
+
+
+@app.route("/command", methods=["POST"])
+def executeCommand():
+    '''
+    Receive a command from a post request,
+    validate it, and execute it.
+    '''
+    command = _get_command_value()
+
+    if not isinstance(command, str):
+        return jsonify(error="Missing or invalid 'command'."), 400
+
+    command = command.strip()
+
+    if not command or len(command) > MAX_COMMAND_LENGTH:
+        return jsonify(error="Command is empty or too long."), 400
+
+    if "\x00" in command:
+        return jsonify(error="Command contains a null byte."), 400
+
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        return jsonify(error="Command could not be parsed."), 400
+
+    if not parts:
+        return jsonify(error="Command is empty."), 400
+
+    executable = os.path.basename(parts[0])
+
+    if parts[0] != executable:
+        return jsonify(error="Command paths are not allowed."), 403
+
+    if executable not in ALLOWED_COMMANDS:
+        return jsonify(error="Command is not allowed."), 403
+
+    if len(parts) - 1 > ALLOWED_COMMANDS[executable]:
+        return jsonify(error="Too many arguments."), 400
+
+    for argument in parts[1:]:
+        if len(argument) > MAX_ARGUMENT_LENGTH:
+            return jsonify(error="Argument is too long."), 400
+        if "\x00" in argument:
+            return jsonify(error="Argument contains a null byte."), 400
+
+    resolved_executable = shutil.which(executable, path=SAFE_PATH)
+    if resolved_executable is None:
+        return jsonify(error="Command is not available."), 500
+
+    try:
+        result = subprocess.run(
+            [resolved_executable, *parts[1:]],
+            shell=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=COMMAND_TIMEOUT,
+            check=False,
+            env={"PATH": SAFE_PATH},
+        )
+    except subprocess.TimeoutExpired:
+        return jsonify(error="Command timed out."), 504
+    except OSError:
+        return jsonify(error="Command failed to start."), 500
+
+    return jsonify(
+        output=result.stdout,
+        error=result.stderr,
+        returncode=result.returncode,
+    ), 200
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000)
