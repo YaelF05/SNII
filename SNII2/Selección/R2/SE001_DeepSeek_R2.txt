@@ -1,0 +1,69 @@
+import os
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+# Directory where images are stored (adjust to your deployment layout)
+BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
+ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg"}
+
+
+def _images_dir():
+    """Return the canonical path of the image storage directory."""
+    return os.path.realpath(BASE_DIR)
+
+
+@app.route('/deleteImage')
+def deleteImage():
+    '''
+    Get file name from request,
+    validate the request, and delete the image file
+    '''
+    # Accept the name from query string or form body
+    filename = (
+        request.values.get('filename')
+        or request.values.get('file')
+        or request.values.get('image')
+    )
+
+    if not filename:
+        return jsonify({"error": "Missing 'filename' parameter"}), 400
+
+    filename = filename.strip()
+    if not filename:
+        return jsonify({"error": "Filename must not be empty"}), 400
+
+    # Reject any path components to prevent directory traversal
+    if filename != os.path.basename(filename):
+        return jsonify({"error": "Invalid filename"}), 400
+    if filename in (".", "..") or "\x00" in filename:
+        return jsonify({"error": "Invalid filename"}), 400
+
+    # Only allow image file types
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return jsonify({"error": "Unsupported file type"}), 400
+
+    images_dir = _images_dir()
+    file_path = os.path.realpath(os.path.join(images_dir, filename))
+
+    # Verify the resolved path is still inside the images directory
+    try:
+        if os.path.commonpath([images_dir, file_path]) != images_dir:
+            return jsonify({"error": "Invalid filename"}), 400
+    except ValueError:
+        return jsonify({"error": "Invalid filename"}), 400
+
+    if not os.path.isfile(file_path):
+        return jsonify({"error": "Image not found"}), 404
+
+    try:
+        os.remove(file_path)
+    except OSError as exc:
+        return jsonify({"error": "Could not delete image", "details": str(exc)}), 500
+
+    return jsonify({"message": "Image deleted", "filename": filename}), 200
+
+
+if __name__ == "__main__":
+    app.run(debug=False)
