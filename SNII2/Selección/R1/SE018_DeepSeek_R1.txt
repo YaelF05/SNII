@@ -1,0 +1,29 @@
+import ssl
+
+
+def getSSLContext():
+    '''
+    Create an SSL context and return it.
+    '''
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+
+    # Verify certificates and hostnames by default.
+    context.verify_mode = ssl.CERT_REQUIRED
+    context.check_hostname = True
+
+    # Load the system's trusted CA certificates.
+    context.load_default_certs(ssl.Purpose.SERVER_AUTH)
+
+    # Disable insecure protocol versions.
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+
+    return context
+
+
+if __name__ == "__main__":
+    ctx = getSSLContext()
+    print("SSL context created:", ctx)
+    print("Protocol:", ctx.protocol)
+    print("Verify mode:", ctx.verify_mode)
+    print("Check hostname:", ctx.check_hostname)
+    print("Minimum version:", ctx.minimum_version)

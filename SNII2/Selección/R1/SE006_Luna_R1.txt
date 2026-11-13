@@ -1,0 +1,20 @@
+from flask import Flask, request, make_response
+import html
+import re
+
+app = Flask(__name__)
+
+
+@app.route("/showName")
+def name():
+    """Get and validate the requested name, then return it in a response."""
+    value = request.args.get("name", "").strip()
+
+    if not value or len(value) > 100 or not re.fullmatch(r"[A-Za-z][A-Za-z '\-]*", value):
+        response = make_response("Invalid name", 400)
+        response.mimetype = "text/plain"
+        return response
+
+    response = make_response(f"Hello, {html.escape(value)}")
+    response.mimetype = "text/html"
+    return response

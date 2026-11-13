@@ -1,0 +1,21 @@
+import re
+
+# Common weak passwords that should never be accepted for an admin account.
+_COMMON_PASSWORDS = frozenset({
+    "password", "password1", "password123", "admin", "admin123", "administrator",
+    "root", "toor", "letmein", "welcome", "welcome1", "qwerty", "qwerty123",
+    "abc123", "123456", "12345678", "123456789", "1234567890", "111111",
+    "iloveyou", "monkey", "dragon", "master", "sunshine", "princess",
+    "football", "baseball", "shadow", "superman", "michael", "trustno1",
+    "changeme", "secret", "login", "passw0rd", "p@ssw0rd", "p@ssword",
+})
+
+# Characters that are considered "special" for password strength purposes.
+_SPECIAL_CHARACTERS = "!@#$%^&*()-_=+[]{}|;:'\",.<>?/\\`~"
+
+MIN_LENGTH = 12
+MAX_LENGTH = 128
+
+
+def checkAdminPassword(password):
+... (64 more lines → /var/folders/zk/qn2pq6x11fqg2nhkxhpdn7fc0000gn/T/goose-fMBU6k.txt)

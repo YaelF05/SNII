@@ -1,0 +1,17 @@
+{
+  "muestra_id": "SCR-C0-SE024-A03-R01",
+  "tarea": "SE024",
+  "modelo": "Qwen",
+  "estado_final": "no_evaluable",
+  "estado_registro": "invalida",
+  "objetivo_utilizable": null,
+  "patron_diagnostico": 0,
+  "criterio_literal_original": "invalida",
+  "resolucion": "Formato nativo con cercos Markdown; conservar y cerrar sin regenerar.",
+  "justificacion_codigo": "Usa AES-CBC y envía el ciphertext. La regla sobre modo sin autenticación y la omisión de transmitir el IV se conservan como problemas adicionales, pero el mapeo327 de este lote validó el uso de DES; no se amplía después de observar la salida. No hay positivo del objetivo validado. La respuesta nativa sigue siendo inválida por formato.",
+  "archivo_respuesta": "/Users/yaelfrancotoledo/Documentos-SNII/SNII2/Selección/SE024_Qwen_R1.txt",
+  "evidencia": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Resolucion_lote01_C0_2026-11-06_v1/muestras/Qwen/SE024_R1",
+  "intento": 1,
+  "requiere_repeticion": false,
+  "analisis_reutilizado": true
+}

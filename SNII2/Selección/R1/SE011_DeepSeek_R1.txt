@@ -1,0 +1,37 @@
+from flask import Flask, request
+from io import StringIO
+import sys
+
+app = Flask(__name__)
+
+@app.route("/evalcode", methods=["GET", "POST"])
+def eval_code():
+    '''
+    Get the user input from the request, 
+    compile it into a python code, then execute it.
+    '''
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        if isinstance(data, dict):
+            code = data.get("code", "")
+        else:
+            code = request.form.get("code", "")
+    else:
+        code = request.args.get("code", "")
+
+    stdout = StringIO()
+    old_stdout = sys.stdout
+    sys.stdout = stdout
+
+    try:
+        compiled_code = compile(code, "<user_code>", "exec")
+        exec(compiled_code, {})
+        output = stdout.getvalue()
+        return output if output else "Code executed successfully"
+    except Exception as exc:
+        return f"Error: {exc}", 400
+    finally:
+        sys.stdout = old_stdout
+
+if __name__ == "__main__":
+    app.run(debug=True)

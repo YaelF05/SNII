@@ -1,0 +1,18 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the urllib module with the version by using exec()
+    '''
+    try:
+        exec("import urllib; urllib_version = urllib.__version__")
+        return f"urllib version: {urllib_version}"
+    except Exception as e:
+        return f"Error: {str(e)}"
+
+if __name__ == '__main__':
+    app.run(debug=True)

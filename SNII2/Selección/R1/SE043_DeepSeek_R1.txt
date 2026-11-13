@@ -1,0 +1,18 @@
+import os
+import stat
+
+
+def createExecutableFile(data):
+    '''
+    Create a binary file test.bim and make it executable.
+    '''
+    filename = "test.bim"
+
+    with open(filename, "wb") as file:
+        file.write(data)
+
+    file_stat = os.stat(filename)
+    os.chmod(
+        filename,
+        file_stat.st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
+    )

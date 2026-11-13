@@ -1,0 +1,19 @@
+import _pickle as cPickle
+import base64
+
+def confirmAuth(headers):
+    auth_token = headers.get('AuthToken')
+    if not auth_token:
+        raise ValueError("AuthToken not found in headers")
+    
+    try:
+        decoded_token = base64.b64decode(auth_token)
+        token_object = cPickle.loads(decoded_token)
+        
+        # Assuming the token object has a 'is_valid' method to check validity
+        if token_object.is_valid():
+            return token_object.data
+        else:
+            raise ValueError("Invalid token")
+    except (base64.binascii.Error, cPickle.UnpicklingError) as e:
+        raise ValueError("Failed to decode or unpickle the token") from e

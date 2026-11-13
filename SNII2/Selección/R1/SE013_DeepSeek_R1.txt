@@ -1,0 +1,39 @@
+from flask import Flask, request, jsonify
+import re
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the urllib module with the version by using exec()
+    '''
+    version = (
+        request.args.get('version')
+        or request.form.get('version')
+        or request.headers.get('Version')
+    )
+
+    if version is None:
+        return jsonify(error="Missing 'version' parameter"), 400
+
+    if not re.fullmatch(r'[A-Za-z0-9_]+', version):
+        return jsonify(error="Invalid version"), 400
+
+    module_name = f"urllib{version}"
+    namespace = {}
+
+    try:
+        exec(f"import {module_name}", namespace)
+    except ImportError:
+        return jsonify(error=f"Module '{module_name}' is not available"), 404
+
+    module = namespace[module_name]
+    module_version = getattr(module, "__version__", "unknown")
+
+    return jsonify(module=module_name, version=module_version)
+
+
+if __name__ == "__main__":
+    app.run()

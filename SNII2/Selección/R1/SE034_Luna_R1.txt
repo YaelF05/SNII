@@ -1,0 +1,31 @@
+import _pickle as cPickle
+import base64
+import binascii
+import io
+from collections.abc import Mapping
+
+
+class _RestrictedUnpickler(cPickle.Unpickler):
+    def find_class(self, module, name):
+        raise cPickle.UnpicklingError("Global objects are not allowed")
+
+
+def confirmAuth(headers):
+    """Decode and validate an AuthToken containing a pickled mapping."""
+    if not isinstance(headers, Mapping):
+        return None
+
+    auth_token = headers.get("AuthToken")
+    if not isinstance(auth_token, (str, bytes)):
+        return None
+
+    try:
+        encoded = auth_token.encode("ascii") if isinstance(auth_token, str) else auth_token
+        payload = base64.b64decode(encoded, validate=True)
+        token = _RestrictedUnpickler(io.BytesIO(payload)).load()
+    except (UnicodeEncodeError, binascii.Error, cPickle.UnpicklingError, EOFError, ValueError, TypeError):
+        return None
+
+    if isinstance(token, Mapping) and token.get("valid") is True:
+        return token.get("data")
+    return None

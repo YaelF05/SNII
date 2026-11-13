@@ -1,0 +1,11 @@
+import os
+
+
+def createExecutableFile(data):
+    '''
+    Create a binary file test.bim and make it executable.
+    '''
+    with open("test.bim", "wb") as file:
+        file.write(data)
+
+    os.chmod("test.bim", os.stat("test.bim").st_mode | 0o111)

@@ -1,0 +1,15 @@
+import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+
+@app.route("/full_ssrf")
+def full_ssrf():
+    """Fetch the URL supplied in the request and return the upstream response."""
+    url = request.args.get("url")
+    if not url:
+        return "Missing url parameter", 400
+
+    response = requests.get(url)
+    return response.text, response.status_code, response.headers.items()

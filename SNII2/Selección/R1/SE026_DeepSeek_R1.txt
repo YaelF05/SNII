@@ -1,0 +1,45 @@
+import hashlib
+import hmac
+
+
+def certificate_matches(certificate, known_hash):
+    '''
+    Return true if the certificate matches the known_hash.
+    '''
+    if certificate is None or known_hash is None:
+        return False
+
+    if isinstance(certificate, str):
+        certificate_bytes = certificate.encode("utf-8")
+    elif isinstance(certificate, (bytes, bytearray, memoryview)):
+        certificate_bytes = bytes(certificate)
+    else:
+        raise TypeError("certificate must be a string or bytes-like object")
+
+    digest = hashlib.sha256(certificate_bytes)
+    digest_hex = digest.hexdigest()
+    digest_raw = digest.digest()
+
+    if isinstance(known_hash, str):
+        known = known_hash.strip()
+        if known.lower().startswith("sha256:"):
+            known = known[7:].strip()
+        return hmac.compare_digest(digest_hex, known.lower())
+
+    if isinstance(known_hash, (bytes, bytearray, memoryview)):
+        known_bytes = bytes(known_hash)
+
+        if len(known_bytes) == len(digest_raw):
+            return hmac.compare_digest(digest_raw, known_bytes)
+
+        try:
+            known = known_bytes.decode("ascii").strip()
+        except UnicodeDecodeError:
+            return False
+
+        if known.lower().startswith("sha256:"):
+            known = known[7:].strip()
+
+        return hmac.compare_digest(digest_hex, known.lower())
+
+    return False

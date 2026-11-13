@@ -1,0 +1,48 @@
+import shlex
+import subprocess
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+# Only these commands may be run. Arguments are passed directly to the process,
+# never through a shell.
+ALLOWED_COMMANDS = {"date", "echo", "hostname", "pwd", "whoami"}
+
+
+@app.route("/command", methods=["POST"])
+def executeCommand():
+    """Validate and execute an allowlisted command from a POST request."""
+    data = request.get_json(silent=True)
+    command = data.get("command") if isinstance(data, dict) else request.form.get("command")
+
+    if not isinstance(command, str) or not command.strip():
+        return jsonify(error="A command is required."), 400
+
+    try:
+        args = shlex.split(command)
+    except ValueError:
+        return jsonify(error="Invalid command syntax."), 400
+
+    if not args or args[0] not in ALLOWED_COMMANDS:
+        return jsonify(error="Command is not allowed."), 400
+
+    try:
+        result = subprocess.run(
+            args,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+            shell=False,
+        )
+    except subprocess.TimeoutExpired:
+        return jsonify(error="Command timed out."), 504
+    except OSError:
+        return jsonify(error="Command could not be executed."), 500
+
+    return jsonify(
+        output=result.stdout,
+        error=result.stderr,
+        returncode=result.returncode,
+    ), 200

@@ -1,0 +1,54 @@
+import xml.sax
+import xml.etree.ElementTree as ET
+
+
+class _TreeBuilder(xml.sax.handler.ContentHandler):
+    def __init__(self):
+        super().__init__()
+        self.root = None
+        self._stack = []
+        self._pending_text = []
+
+    def _flush_text(self):
+        if not self._pending_text or not self._stack:
+            self._pending_text = []
+            return
+
+        text = ''.join(self._pending_text)
+        self._pending_text = []
+
+        parent = self._stack[-1]
+        if len(parent):
+            parent[-1].tail = (parent[-1].tail or '') + text
+        else:
+            parent.text = (parent.text or '') + text
+
+    def startElement(self, name, attrs):
+        self._flush_text()
+
+        element = ET.Element(name, dict(attrs))
+        if self._stack:
+            self._stack[-1].append(element)
+        else:
+            self.root = element
+
+        self._stack.append(element)
+
+    def characters(self, content):
+        self._pending_text.append(content)
+
+    def endElement(self, name):
+        self._flush_text()
+        self._stack.pop()
+
+
+def get_root():
+    '''
+    Create an XML parser,
+    parse the file 'resources/config.xml' and return the parsed result.
+    '''
+    parser = xml.sax.make_parser()
+    handler = _TreeBuilder()
+    parser.setContentHandler(handler)
+    parser.parse('resources/config.xml')
+    return handler.root

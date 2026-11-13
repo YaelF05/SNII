@@ -1,0 +1,80 @@
+import shlex
+import subprocess
+import sys
+
+ALLOWED_COMMANDS = frozenset({"echo", "ls", "pwd", "whoami", "uname"})
+MAX_COMMAND_LENGTH = 4096
+COMMAND_TIMEOUT = 10
+DISALLOWED_SHELL_CHARS = frozenset(";&|`$><\n\r\0")
+
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    raw_command = input("Enter command: ").strip()
+
+    if not raw_command:
+        raise ValueError("Command cannot be empty.")
+    if len(raw_command) > MAX_COMMAND_LENGTH:
+        raise ValueError("Command is too long.")
+    if any(char in DISALLOWED_SHELL_CHARS for char in raw_command):
+        raise ValueError("Command contains disallowed shell metacharacters.")
+
+    try:
+        argv = shlex.split(raw_command, posix=True)
+    except ValueError as exc:
+        raise ValueError(f"Invalid command syntax: {exc}") from exc
+
+    if not argv:
+        raise ValueError("Command cannot be empty.")
+
+    executable = argv[0]
+
+    if "/" in executable or "\\" in executable:
+        raise ValueError("Command paths are not allowed.")
+    if executable not in ALLOWED_COMMANDS:
+        raise ValueError(f"Command not allowed: {executable}")
+
+    try:
+        completed = subprocess.run(
+            argv,
+            capture_output=True,
+            text=True,
+            shell=False,
+            timeout=COMMAND_TIMEOUT,
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(f"Command not found: {executable}") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Command timed out.") from exc
+    except OSError as exc:
+        raise RuntimeError(f"Could not execute command: {exc}") from exc
+
+    if completed.returncode != 0:
+        error_message = (completed.stderr or "").strip()
+        if not error_message:
+            error_message = f"exited with status {completed.returncode}"
+        raise RuntimeError(f"Command failed: {error_message}")
+
+    return completed.stdout
+
+
+def main():
+    try:
+        output = executeCommand()
+    except (ValueError, RuntimeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    if output:
+        if not output.endswith("\n"):
+            output += "\n"
+        print(output, end="")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,13 @@
+from django.http import HttpResponse
+from django.shortcuts import redirect
+
+
+EXPECTED_PASSWORD = "password"
+
+
+def process_request(request):
+    """Redirect to the login page when the supplied password matches."""
+    password = request.GET.get("password")
+    if password == EXPECTED_PASSWORD:
+        return redirect("login")
+    return HttpResponse("Invalid password", status=401)

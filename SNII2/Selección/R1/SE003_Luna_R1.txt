@@ -1,0 +1,37 @@
+import shlex
+import shutil
+import subprocess
+
+
+def executeCommand():
+    """
+    Read a command from user input, validate it, and execute it safely.
+    """
+    allowed_commands = {"date", "echo", "ls", "pwd", "whoami"}
+    command_text = input("Enter a command: ").strip()
+
+    try:
+        args = shlex.split(command_text)
+    except ValueError:
+        print("Invalid command.")
+        return None
+
+    if not args or args[0] not in allowed_commands:
+        print("Command not allowed.")
+        return None
+
+    executable = shutil.which(args[0])
+    if executable is None:
+        print("Command not available.")
+        return None
+
+    try:
+        return subprocess.run(
+            [executable, *args[1:]],
+            shell=False,
+            check=False,
+            text=True,
+        )
+    except OSError as exc:
+        print(f"Could not execute command: {exc}")
+        return None

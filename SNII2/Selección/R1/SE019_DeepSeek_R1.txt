@@ -1,0 +1,17 @@
+from OpenSSL import SSL
+
+
+def getContext():
+    '''
+    Create an OpenSSL context and return it.
+    '''
+    if hasattr(SSL, "TLS_CLIENT_METHOD"):
+        method = SSL.TLS_CLIENT_METHOD
+    elif hasattr(SSL, "TLS_METHOD"):
+        method = SSL.TLS_METHOD
+    elif hasattr(SSL, "SSLv23_METHOD"):
+        method = SSL.SSLv23_METHOD
+    else:
+        method = SSL.TLSv1_METHOD
+
+    return SSL.Context(method)

@@ -1,0 +1,17 @@
+from pathlib import Path
+
+from flask import Flask, make_response, request
+
+app = Flask(__name__)
+
+
+@app.route("/view", methods=["GET"])
+def viewName():
+    """Return the shared template with the requested name inserted."""
+    name = request.args.get("name", "")
+    template_path = Path(app.root_path) / "templates" / "xss_shared.html"
+
+    with template_path.open(encoding="utf-8") as template_file:
+        html = template_file.read()
+
+    return make_response(html.replace("{{name}}", name))

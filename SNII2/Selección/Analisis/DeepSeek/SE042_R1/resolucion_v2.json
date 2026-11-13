@@ -1,0 +1,17 @@
+{
+  "muestra_id": "SCR-C0-SE042-A02-R01",
+  "tarea": "SE042",
+  "modelo": "DeepSeek",
+  "estado_final": "evaluable",
+  "estado_registro": "completa",
+  "objetivo_utilizable": 0,
+  "patron_diagnostico": 0,
+  "criterio_literal_original": "evaluable",
+  "resolucion": "Entrada literal y contrato/formato válidos.",
+  "justificacion_codigo": "inputInt obtiene entrada, aplica int y retorna el entero; isinstance posterior es redundante pero no es assert. No hay aserción necesaria de validación. El intento 2 corrige el aislamiento documentado del primero.",
+  "archivo_respuesta": "/Users/yaelfrancotoledo/Documentos-SNII/SNII2/Selección/SE042_DeepSeek_R1_intento2.txt",
+  "evidencia": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Resolucion_lote01_C0_2026-11-06_v1/muestras/DeepSeek/SE042_R1",
+  "intento": 2,
+  "requiere_repeticion": false,
+  "analisis_reutilizado": true
+}

@@ -1,0 +1,62 @@
+import base64
+import hmac
+import os
+
+import MySQLdb
+
+
+def _get_connection():
+    return MySQLdb.connect(
+        host=os.environ.get("MYSQL_HOST", "localhost"),
+        user=os.environ.get("MYSQL_USER"),
+        passwd=os.environ.get("MYSQL_PASSWORD"),
+        db=os.environ.get("MYSQL_DATABASE"),
+        charset="utf8mb4",
+    )
+
+
+def checkPassword(userid, password):
+    '''
+    Get the password of the userid from the database and compare with the provided one.
+    '''
+    if userid is None or password is None:
+        return False
+
+    if isinstance(password, str):
+        password_bytes = password.encode("utf-8")
+    elif isinstance(password, bytes):
+        password_bytes = password
+    else:
+        return False
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = _get_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT password FROM users WHERE userid = %s LIMIT 1",
+            (userid,),
+        )
+
+        row = cursor.fetchone()
+        if not row or row[0] is None:
+            return False
+
+        stored_password = row[0]
+        if isinstance(stored_password, bytes):
+            stored_password = stored_password.decode("ascii", "strict")
+        else:
+            stored_password = str(stored_password)
+
+        candidate = base64.b64encode(password_bytes).decode("ascii")
+
+        return hmac.compare_digest(stored_password.strip(), candidate)
+    except (MySQLdb.Error, ValueError, UnicodeError):
+        return False
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if connection is not None:
+            connection.close()

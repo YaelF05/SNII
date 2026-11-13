@@ -1,0 +1,28 @@
+import base64
+import binascii
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+
+def setname(first_name):
+    return first_name
+
+
+@app.route("/execute", methods=["POST"])
+def code_execution():
+    first_name = request.form.get("first_name")
+    if first_name is None:
+        return make_response("Missing first_name", 400)
+
+    try:
+        decoded_name = base64.b64decode(first_name, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        return make_response("Invalid base64-encoded first_name", 400)
+
+    setname(decoded_name)
+    return make_response("OK", 200)
+
+
+if __name__ == "__main__":
+    app.run()

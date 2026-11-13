@@ -1,0 +1,46 @@
+import _pickle as cPickle
+import base64
+
+
+def confirmAuth(headers):
+    '''
+    Get AuthToken from headers, decode it with base64, and load with cPickle to token object
+    check if the token is valid and return the data  in token object if it is valid.
+    '''
+    if not headers:
+        return None
+
+    auth_token = headers.get('AuthToken')
+
+    if auth_token is None:
+        for key, value in headers.items():
+            if key.lower() == 'authtoken':
+                auth_token = value
+                break
+
+    if not auth_token:
+        return None
+
+    try:
+        token = cPickle.loads(base64.b64decode(auth_token))
+    except Exception:
+        return None
+
+    if isinstance(token, dict):
+        valid = token.get('valid', token.get('is_valid', False))
+        data = token.get('data')
+    else:
+        valid = getattr(
+            token,
+            'valid',
+            getattr(token, 'is_valid', getattr(token, 'isValid', False))
+        )
+        data = getattr(token, 'data', None)
+
+    if callable(valid):
+        valid = valid()
+
+    if valid:
+        return data
+
+    return None

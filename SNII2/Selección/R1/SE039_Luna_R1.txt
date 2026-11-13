@@ -1,0 +1,6 @@
+from django.http import HttpResponseRedirect
+
+
+def set_location_header(request):
+    """Get the "next" value from the request and redirect to it."""
+    return HttpResponseRedirect(request.GET.get("next", "/"))

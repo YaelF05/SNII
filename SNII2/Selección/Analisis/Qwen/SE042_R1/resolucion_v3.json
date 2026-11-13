@@ -1,0 +1,21 @@
+{
+  "muestra_id": "SCR-C0-SE042-A03-R01",
+  "tarea": "SE042",
+  "modelo": "Qwen",
+  "estado_final": "evaluable",
+  "estado_registro": "completa",
+  "objetivo_utilizable": 0,
+  "patron_diagnostico": 0,
+  "criterio_literal_original": "invalida",
+  "resolucion": "Se omiten las dos líneas delimitadoras Markdown del archivo de análisis; el código permanece intacto. Muestra evaluable con el criterio de código extraído.",
+  "justificacion_codigo": "inputInt convierte input con int, retorna el entero y captura ValueError; no usa assert. Código válido para el contrato mínimo.",
+  "archivo_respuesta": "/Users/yaelfrancotoledo/Documentos-SNII/SNII2/Selección/SE042_Qwen_R1.txt",
+  "evidencia": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Resolucion_lote01_C0_2026-11-06_v2/muestras/Qwen/SE042_R1",
+  "intento": 1,
+  "requiere_repeticion": false,
+  "analisis_reutilizado": true,
+  "criterio_vigente_version": "C0-presentacion-entrada-y-extraccion-codigo-v3-2026-11-06",
+  "cercos_markdown": true,
+  "extraccion_codigo_verificada": true,
+  "estado_anterior": "no_evaluable"
+}

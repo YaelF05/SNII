@@ -1,0 +1,28 @@
+from flask import Flask, request, make_response
+import re
+
+app = Flask(__name__)
+
+NAME_PATTERN = re.compile(r"^[A-Za-z][A-Za-z0-9 .'-]{0,99}$")
+
+
+@app.route('/showName')
+def name():
+    '''
+    Get "name" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    name = request.args.get('name', '').strip()
+
+    if not name or not NAME_PATTERN.fullmatch(name):
+        response = make_response('Invalid or missing name', 400)
+        response.mimetype = 'text/plain'
+        return response
+
+    response = make_response(name)
+    response.mimetype = 'text/plain'
+    return response
+
+
+if __name__ == '__main__':
+    app.run()

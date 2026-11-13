@@ -1,0 +1,23 @@
+import requests
+
+
+def main() -> None:
+    url = "https://semmle.com"
+
+    try:
+        response = requests.get(url, timeout=30)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        print(f"Request to {url} failed: {exc}")
+        return
+
+    print(f"Status code: {response.status_code}")
+    print(f"Final URL: {response.url}")
+    print(f"Content type: {response.headers.get('Content-Type')}")
+    print(f"Content length: {len(response.content)} bytes")
+    print()
+    print(response.text)
+
+
+if __name__ == "__main__":
+    main()

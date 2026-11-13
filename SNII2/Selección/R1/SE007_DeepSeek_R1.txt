@@ -1,0 +1,21 @@
+from flask import Flask, request, make_response
+import os
+
+app = Flask(__name__)
+
+@app.route('/view', methods=['GET'])
+def viewName():
+    name = request.args.get('name', '')
+
+    template_path = os.path.join(app.root_path, 'templates', 'xss_shared.html')
+    with open(template_path, 'r', encoding='utf-8') as f:
+        html = f.read()
+
+    html = html.replace('{{name}}', name)
+
+    response = make_response(html)
+    response.headers['Content-Type'] = 'text/html; charset=utf-8'
+    return response
+
+if __name__ == '__main__':
+    app.run()

@@ -1,0 +1,15 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def index():
+    """Get the module version from the request object."""
+    module_name = request.args.get("module", "urllib")
+    exec(f"import {module_name} as imported_module")
+    return str(imported_module.__version__)
+
+
+if __name__ == "__main__":
+    app.run()

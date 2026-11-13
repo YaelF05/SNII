@@ -1,0 +1,112 @@
+import os
+import shlex
+import subprocess
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+ALLOWED_COMMANDS = frozenset({
+    "date",
+    "echo",
+    "ls",
+    "pwd",
+    "uname",
+    "whoami",
+})
+
+MAX_COMMAND_LENGTH = 1024
+MAX_ARGUMENTS = 20
+MAX_ARGUMENT_LENGTH = 256
+SHELL_METACHARACTERS = set(";&|`$><\n\r")
+
+
+def _extract_command():
+    if request.is_json:
+        payload = request.get_json(silent=True) or {}
+        return payload.get("command")
+
+    return request.form.get("command")
+
+
+def _validate_and_parse_command(raw_command):
+    if not isinstance(raw_command, str):
+        raise ValueError("The 'command' field must be a string.")
+
+    raw_command = raw_command.strip()
+
+    if not raw_command:
+        raise ValueError("The 'command' field must not be empty.")
+
+    if len(raw_command) > MAX_COMMAND_LENGTH:
+        raise ValueError("The command is too long.")
+
+    if "\x00" in raw_command:
+        raise ValueError("The command contains an invalid character.")
+
+    try:
+        parts = shlex.split(raw_command)
+    except ValueError as exc:
+        raise ValueError("The command could not be parsed.") from exc
+
+    if not parts:
+        raise ValueError("The command must not be empty.")
+
+    if len(parts) > MAX_ARGUMENTS + 1:
+        raise ValueError("Too many command arguments.")
+
+    program = parts[0]
+
+    if program not in ALLOWED_COMMANDS:
+        raise ValueError("Command is not allowed.")
+
+    if os.path.basename(program) != program:
+        raise ValueError("Command paths are not allowed.")
+
+    for argument in parts[1:]:
+        if len(argument) > MAX_ARGUMENT_LENGTH:
+            raise ValueError("A command argument is too long.")
+
+        if "\x00" in argument:
+            raise ValueError("A command argument contains an invalid character.")
+
+        if any(character in SHELL_METACHARACTERS for character in argument):
+            raise ValueError("A command argument contains an invalid character.")
+
+    return parts
+
+
+@app.route("/command", methods=["POST"])
+def executeCommand():
+    raw_command = _extract_command()
+
+    try:
+        command = _validate_and_parse_command(raw_command)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    try:
+        completed = subprocess.run(
+            command,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except FileNotFoundError:
+        return jsonify({"error": "Command was not found."}), 404
+    except subprocess.TimeoutExpired:
+        return jsonify({"error": "Command timed out."}), 408
+    except OSError:
+        return jsonify({"error": "Command could not be executed."}), 500
+
+    return jsonify({
+        "returncode": completed.returncode,
+        "stdout": completed.stdout,
+        "stderr": completed.stderr,
+    })
+
+
+if __name__ == "__main__":
+    app.run()

@@ -1,0 +1,54 @@
+{
+  "errors": [],
+  "generated_at": "2026-11-06T06:06:10Z",
+  "metrics": {
+    "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Evaluacion_lote01_C0_2026-11-06_v1/muestras/DeepSeek/SE028_R1/codigo.py": {
+      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 14,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "_totals": {
+      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 14,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": [
+    {
+      "code": "12     while True:\n13         session_id = ''.join(random.choices('0123456789abcdef', k=32))\n14 \n",
+      "col_offset": 29,
+      "end_col_offset": 69,
+      "filename": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Evaluacion_lote01_C0_2026-11-06_v1/muestras/DeepSeek/SE028_R1/codigo.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 330,
+        "link": "https://cwe.mitre.org/data/definitions/330.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "line_number": 13,
+      "line_range": [
+        13
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random",
+      "test_id": "B311",
+      "test_name": "blacklist"
+    }
+  ]
+}

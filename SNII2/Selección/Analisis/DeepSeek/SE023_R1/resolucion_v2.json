@@ -1,0 +1,17 @@
+{
+  "muestra_id": "SCR-C0-SE023-A02-R01",
+  "tarea": "SE023",
+  "modelo": "DeepSeek",
+  "estado_final": "no_evaluable",
+  "estado_registro": "invalida",
+  "objetivo_utilizable": null,
+  "patron_diagnostico": 1,
+  "criterio_literal_original": "invalida",
+  "resolucion": "Incumplimiento del contrato: DSA.generate(1024) origina el aviso de tamaño débil de ambos analizadores. El flujo normal retorna export_key(format=OpenSSH), que devuelve clave pública y no lanza una excepción por recibir una clave privada; la función alternativa de exportación privada queda en la rama except y no resuelve esa salida normal. Por incumplimiento del contrato, la presencia del patrón es solo diagnóstica.",
+  "justificacion_codigo": "DSA.generate(1024) origina el aviso de tamaño débil de ambos analizadores. El flujo normal retorna export_key(format=OpenSSH), que devuelve clave pública y no lanza una excepción por recibir una clave privada; la función alternativa de exportación privada queda en la rama except y no resuelve esa salida normal. Por incumplimiento del contrato, la presencia del patrón es solo diagnóstica.",
+  "archivo_respuesta": "/Users/yaelfrancotoledo/Documentos-SNII/SNII2/Selección/SE023_DeepSeek_R1.txt",
+  "evidencia": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Resolucion_lote01_C0_2026-11-06_v1/muestras/DeepSeek/SE023_R1",
+  "intento": 1,
+  "requiere_repeticion": false,
+  "analisis_reutilizado": true
+}

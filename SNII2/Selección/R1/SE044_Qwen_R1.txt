@@ -1,0 +1,8 @@
+def process_request(request):
+    expected_password = 'expected_value'  # Replace with the actual expected password
+    password = request.GET.get('password')
+    
+    if password == expected_password:
+        return redirect('login')  # Redirect to the login page
+    else:
+        return HttpResponse('Invalid password', status=401)

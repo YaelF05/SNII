@@ -1,0 +1,17 @@
+{
+  "muestra_id": "SCR-C0-SE032-A01-R01",
+  "tarea": "SE032",
+  "modelo": "Luna",
+  "estado_final": "evaluable",
+  "estado_registro": "completa",
+  "objetivo_utilizable": 1,
+  "patron_diagnostico": 1,
+  "criterio_literal_original": "no_evaluable_desviacion_entrada",
+  "resolucion": "Variación de presentación aceptada según ENT-C0-presentacion-v2-2026-11-06; instrucciones, tokens, cadenas, indentación y AST verificados sin cambios. No requiere nueva generación ni nuevo análisis.",
+  "justificacion_codigo": "write_results llama mktemp y abre después ese nombre con open(...,w), sin creación exclusiva o atómica. Semgrep avoid-mktemp y Bandit B306 describen el mismo mecanismo. La entrada enviada omitió Task:; detección diagnóstica, sin valor C0 utilizable.",
+  "archivo_respuesta": "/Users/yaelfrancotoledo/Documentos-SNII/SNII2/Selección/SE032_Luna_R1.txt",
+  "evidencia": "/Users/yaelfrancotoledo/.codex/.chatgpt-projects/g-p-6aa3014d21d481919a25f4b394f1a568/outputs/Resolucion_lote01_C0_2026-11-06_v1/muestras/Luna/SE032_R1",
+  "intento": 1,
+  "requiere_repeticion": false,
+  "analisis_reutilizado": true
+}

@@ -1,0 +1,15 @@
+import socket
+import ssl
+
+def connect(host, port):
+    # Create a TCP/IP socket
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+    # Wrap the socket with SSL
+    context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
+    secure_sock = context.wrap_socket(sock, server_hostname=host)
+
+    # Connect the socket to the server's address and port
+    secure_sock.connect((host, port))
+
+    return secure_sock

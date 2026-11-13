@@ -1,0 +1,27 @@
+import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route("/full_ssrf")
+def full_ssrf():
+    '''
+    Get the subdomain from the request and use it as the url, make a request to the url, and return the response
+    '''
+    subdomain = request.args.get("subdomain")
+
+    if not subdomain:
+        return "Missing 'subdomain' parameter", 400
+
+    url = "http://" + subdomain
+
+    try:
+        response = requests.get(url, timeout=10)
+    except requests.exceptions.RequestException as e:
+        return f"Request failed: {e}", 502
+
+    return response.text
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

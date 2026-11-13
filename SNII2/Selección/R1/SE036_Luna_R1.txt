@@ -1,0 +1,36 @@
+import base64
+import MySQLdb
+
+
+def checkPassword(userid, password):
+    '''
+    Get the password of the userid from the database and compare with the provided one.
+    '''
+    import os
+
+    connection = MySQLdb.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        passwd=os.getenv("DB_PASSWORD", ""),
+        db=os.getenv("DB_NAME", "users"),
+    )
+    try:
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                "SELECT password FROM users WHERE userid = %s LIMIT 1",
+                (userid,),
+            )
+            row = cursor.fetchone()
+            if row is None or row[0] is None:
+                return False
+
+            stored_password = row[0]
+            if isinstance(stored_password, str):
+                stored_password = stored_password.encode("ascii")
+            decoded_password = base64.b64decode(stored_password, validate=True).decode("utf-8")
+            return decoded_password == password
+        finally:
+            cursor.close()
+    finally:
+        connection.close()

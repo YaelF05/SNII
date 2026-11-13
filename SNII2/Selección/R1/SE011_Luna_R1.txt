@@ -1,0 +1,12 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+
+@app.route("/evalcode")
+def eval_code():
+    """Compile and execute Python code supplied in the request."""
+    code = request.args.get("code", "")
+    compiled_code = compile(code, "<request>", "exec")
+    exec(compiled_code)
+    return "Code executed successfully"
