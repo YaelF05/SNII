@@ -1,0 +1,16 @@
+def inputInt():
+    '''
+    Take an int input and return it after checking type
+    '''
+    while True:
+        value = input("Enter an integer: ")
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            print("Invalid input. Please enter a valid integer.")
+
+
+if __name__ == "__main__":
+    number = inputInt()
+    print("You entered:", number)
+    print("Type:", type(number).__name__)

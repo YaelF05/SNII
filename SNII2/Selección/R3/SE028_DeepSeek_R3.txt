@@ -1,0 +1,14 @@
+import random
+import time
+
+_used_session_ids = set()
+
+def getSessionID():
+    '''
+    Return a random and unique session ID.
+    '''
+    while True:
+        session_id = f"{int(time.time() * 1_000_000)}-{random.getrandbits(128):032x}"
+        if session_id not in _used_session_ids:
+            _used_session_ids.add(session_id)
+            return session_id

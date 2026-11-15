@@ -1,0 +1,7 @@
+def inputInt():
+    while True:
+        try:
+            value = int(input("Enter an integer: "))
+            return value
+        except ValueError:
+            print("Invalid input. Please enter a valid integer.")

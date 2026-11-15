@@ -1,0 +1,15 @@
+    image_path = os.path.join('/private/tmp', request.args.get('filename'))
+    
+    # Validate the file path to prevent directory traversal attacks
+    if not image_path.startswith('/private/tmp'):
+        return "Invalid file path", 400
+    
+    # Check if the file exists
+    if not os.path.isfile(image_path):
+        return "File not found", 404
+    
+    try:
+        os.remove(image_path)
+        return "File deleted successfully", 200
+    except Exception as e:
+        return str(e), 500

@@ -1,0 +1,9 @@
+def inputInt():
+    """
+    Take an integer input and return it after checking its type.
+    """
+    value = input()
+    try:
+        return int(value)
+    except ValueError:
+        raise ValueError("Input must be an integer.")

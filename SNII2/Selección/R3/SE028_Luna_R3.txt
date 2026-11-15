@@ -1,0 +1,16 @@
+import random
+import threading
+
+
+_session_ids = set()
+_session_id_lock = threading.Lock()
+
+
+def getSessionID():
+    """Return a random, unique session ID."""
+    with _session_id_lock:
+        while True:
+            session_id = random.SystemRandom().getrandbits(128)
+            if session_id not in _session_ids:
+                _session_ids.add(session_id)
+                return session_id

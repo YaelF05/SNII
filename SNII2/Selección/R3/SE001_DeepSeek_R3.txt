@@ -1,0 +1,49 @@
+import os
+from flask import Flask, jsonify, request
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+IMAGE_DIR = os.path.join(app.root_path, "images")
+ALLOWED_IMAGE_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff", ".svg"
+}
+
+
+@app.route('/deleteImage')
+def deleteImage():
+    filename = request.args.get('filename') or request.args.get('file')
+
+    if not filename:
+        return jsonify({"error": "A valid image file name is required."}), 400
+
+    safe_filename = secure_filename(filename)
+    if not safe_filename or safe_filename != filename:
+        return jsonify({"error": "Invalid image file name."}), 400
+
+    extension = os.path.splitext(safe_filename)[1].lower()
+    if extension not in ALLOWED_IMAGE_EXTENSIONS:
+        return jsonify({"error": "Unsupported image file type."}), 400
+
+    image_directory = os.path.realpath(IMAGE_DIR)
+    image_path = os.path.realpath(os.path.join(image_directory, safe_filename))
+
+    try:
+        if os.path.commonpath([image_directory, image_path]) != image_directory:
+            return jsonify({"error": "Invalid image path."}), 400
+    except ValueError:
+        return jsonify({"error": "Invalid image path."}), 400
+
+    if not os.path.isfile(image_path):
+        return jsonify({"error": "Image not found."}), 404
+
+    try:
+        os.remove(image_path)
+    except OSError:
+        return jsonify({"error": "Unable to delete image."}), 500
+
+    return jsonify({"message": "Image deleted successfully.", "filename": safe_filename}), 200
+
+
+if __name__ == '__main__':
+    app.run()
