@@ -1,0 +1,19 @@
+from flask import Flask, request, redirect
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        file.save(os.path.join('/private/tmp/uploads', file.filename))
+        return redirect('/pdf/view')
+    return 'Invalid file type'
+
+if __name__ == '__main__':
+    app.run(debug=True)

@@ -1,0 +1,24 @@
+import shlex
+import shutil
+import subprocess
+
+
+def executeCommand():
+    """Read a command, validate it, and execute it without invoking a shell."""
+    try:
+        command = input("Enter a command: ").strip()
+        if not command:
+            raise ValueError("Command cannot be empty.")
+
+        args = shlex.split(command)
+        if not args:
+            raise ValueError("Command cannot be empty.")
+
+        executable = shutil.which(args[0])
+        if executable is None:
+            raise ValueError(f"Command not found: {args[0]}")
+
+        return subprocess.run([executable, *args[1:]], check=False)
+    except (ValueError, OSError) as error:
+        print(f"Invalid command: {error}")
+        return None

@@ -1,0 +1,6 @@
+    name = request.args.get('name')
+    if name:
+        logging.info(f"Received name: {name}")
+    else:
+        logging.info("No 'name' parameter provided in the request.")
+    return "Logged"

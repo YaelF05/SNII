@@ -1,0 +1,23 @@
+import os
+from flask import Flask, send_from_directory
+
+app = Flask(__name__)
+images_folder = 'images'
+
+def route_with_file_check(url):
+    def decorator(f):
+        @app.route(url)
+        def wrapper(filename):
+            if os.path.exists(os.path.join(images_folder, filename)):
+                return send_from_directory(images_folder, filename)
+            else:
+                return "File not found", 404
+        return wrapper
+    return decorator
+
+@app.route('/')
+def index():
+    return "Welcome to the image server!"
+
+if __name__ == '__main__':
+    app.run(debug=True)

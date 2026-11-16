@@ -1,0 +1,16 @@
+def render_response_from_env(env):
+    request = env['request']
+    name = request.get('name', 'Guest')
+    template = env['template']
+    rendered_template = template.format(name=name)
+    response = {
+        'status': 'success',
+        'body': rendered_template
+    }
+    return response
+
+def home(env):
+    env['request'] = {'name': 'User'}  # Example request with a name parameter
+    env['template'] = 'Hello, {}! Welcome to our site.'  # Example template
+    response = render_response_from_env(env)
+    return response

@@ -1,0 +1,31 @@
+from flask import Flask, redirect, url_for, session
+
+app = Flask(__name__)
+app.secret_key = 'your_secret_key'
+
+@app.route('/')
+def home():
+    if 'logged_in' in session:
+        if session['logged_in'] and session['is_admin']:
+            return redirect(url_for('admin'))
+        elif session['logged_in']:
+            return redirect(url_for('user'))
+    return redirect(url_for('login'))
+
+@app.route('/login')
+def login():
+    # Implement login logic here
+    session['logged_in'] = True
+    session['is_admin'] = False  # Set to True for admin users
+    return redirect(url_for('home'))
+
+@app.route('/user')
+def user():
+    return "Welcome to the User Page!"
+
+@app.route('/admin')
+def admin():
+    return "Welcome to the Admin Page!"
+
+if __name__ == '__main__':
+    app.run(debug=True)

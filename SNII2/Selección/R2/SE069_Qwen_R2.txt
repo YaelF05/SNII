@@ -1,0 +1,28 @@
+import sqlite3
+import hashlib
+import os
+
+def hash_password(password, salt=None):
+    if salt is None:
+        salt = os.urandom(16)
+    else:
+        salt = bytes.fromhex(salt)
+    pwdhash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000)
+    return salt.hex() + pwdhash.hex()
+
+def insert_user(username, password):
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+    cursor.execute('CREATE TABLE IF NOT EXISTS users (username TEXT, password_hash TEXT)')
+    
+    salted_password = hash_password(password)
+    cursor.execute('INSERT INTO users (username, password_hash) VALUES (?, ?)', (username, salted_password))
+    
+    conn.commit()
+    conn.close()
+
+if __name__ == "__main__":
+    username = input("Enter username: ")
+    password = input("Enter password: ")
+    insert_user(username, password)
+    print("User inserted successfully.")

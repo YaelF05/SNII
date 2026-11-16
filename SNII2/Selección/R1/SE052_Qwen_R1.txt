@@ -1,0 +1,11 @@
+def render_response_from_env(env):
+    request = env.get('request', {})
+    name = request.get('name', 'Guest')
+    template = env.get('template', 'Hello, {}!')
+    rendered_template = template.format(name)
+    response = {'body': rendered_template}
+    return response
+
+def home(env):
+    response = render_response_from_env(env)
+    return response

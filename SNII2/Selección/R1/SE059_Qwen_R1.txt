@@ -1,0 +1,26 @@
+from flask import Flask, request, redirect
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        uploads_dir = './uploads'
+        if not os.path.exists(uploads_dir):
+            os.makedirs(uploads_dir)
+        file.save(os.path.join(uploads_dir, file.filename))
+        return redirect('/pdf/view')
+    return redirect(request.url)
+
+@app.route('/pdf/view')
+def view_pdf():
+    return "PDFs are uploaded to the ./uploads directory."
+
+if __name__ == '__main__':
+    app.run(debug=True)

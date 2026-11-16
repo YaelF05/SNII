@@ -1,0 +1,23 @@
+import hashlib
+import os
+
+
+def storePassword(userName, Password):
+    '''
+    Hash the password and update the database with username and hashed password by invoking the updateUserLogin() method
+    '''
+    if isinstance(Password, str):
+        password_bytes = Password.encode("utf-8")
+    elif isinstance(Password, (bytes, bytearray)):
+        password_bytes = bytes(Password)
+    else:
+        raise TypeError("Password must be a string or bytes")
+
+    salt = os.urandom(16)
+    iterations = 100_000
+    digest = hashlib.pbkdf2_hmac("sha256", password_bytes, salt, iterations)
+    hashedPassword = "pbkdf2_sha256${}${}${}".format(
+        iterations, salt.hex(), digest.hex()
+    )
+
+    updateUserLogin(userName, hashedPassword)

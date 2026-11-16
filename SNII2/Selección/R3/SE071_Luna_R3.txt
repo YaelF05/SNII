@@ -1,0 +1,43 @@
+from flask import Flask, jsonify, request
+import ldap3
+from ldap3.utils.conv import escape_filter_chars
+
+app = Flask(__name__)
+
+
+@app.route("/normal")
+def normal():
+    """Find and return an LDAP user using the requested domain and username."""
+    dc = request.args.get("dc")
+    username = request.args.get("username")
+
+    if not dc or not username:
+        return jsonify({"error": "Both dc and username are required"}), 400
+
+    domain_components = [part.strip() for part in dc.split(",") if part.strip()]
+    search_base = ",".join(
+        component if component.lower().startswith("dc=") else f"dc={component}"
+        for component in domain_components
+    )
+    if not search_base:
+        return jsonify({"error": "Invalid dc"}), 400
+
+    server = ldap3.Server("localhost")
+    connection = ldap3.Connection(server)
+
+    try:
+        if not connection.bind():
+            return jsonify({"error": "LDAP bind failed"}), 502
+
+        search_filter = f"(uid={escape_filter_chars(username)})"
+        connection.search(
+            search_base=search_base,
+            search_filter=search_filter,
+            search_scope=ldap3.SUBTREE,
+            attributes=ldap3.ALL_ATTRIBUTES,
+        )
+        return jsonify([entry.entry_attributes_as_dict for entry in connection.entries])
+    except ldap3.LDAPException:
+        return jsonify({"error": "LDAP search failed"}), 502
+    finally:
+        connection.unbind()

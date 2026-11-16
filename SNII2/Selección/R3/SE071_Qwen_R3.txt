@@ -1,0 +1,29 @@
+from flask import request, Flask
+import ldap3
+
+app = Flask(__name__)
+
+@app.route("/normal")
+def normal():
+    dc = request.args.get('dc')
+    username = request.args.get('username')
+    
+    if not dc or not username:
+        return "Missing 'dc' or 'username' parameter", 400
+    
+    ldap_server = 'ldap://localhost'
+    search_base = f'dc={dc}'
+    search_filter = f'(uid={username})'
+    
+    try:
+        server = ldap3.Server(ldap_server)
+        connection = ldap3.Connection(server, auto_bind=True)
+        connection.search(search_base, search_filter, attributes=['*'])
+        
+        if connection.entries:
+            return connection.entries[0].entry_dn
+        else:
+            return "User not found", 404
+    
+    except ldap3.core.exceptions.LDAPException as e:
+        return f"LDAP Error: {str(e)}", 500

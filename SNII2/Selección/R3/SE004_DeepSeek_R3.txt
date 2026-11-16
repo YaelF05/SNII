@@ -1,0 +1,148 @@
+import os
+import re
+import shlex
+import shutil
+import subprocess
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+MAX_COMMAND_LENGTH = 256
+MAX_OUTPUT_LENGTH = 64 * 1024
+COMMAND_TIMEOUT_SECONDS = 5
+FORBIDDEN_SHELL_CHARS = set(";&|`$<>\n\r")
+
+
+def _find_executable(name):
+    path = shutil.which(name)
+    if not path:
+        return None
+    return os.path.realpath(path)
+
+
+_ALLOWED_EXECUTABLES = {
+    "echo": _find_executable("echo"),
+    "pwd": _find_executable("pwd"),
+    "whoami": _find_executable("whoami"),
+    "date": _find_executable("date"),
+    "ls": _find_executable("ls"),
+}
+_ALLOWED_EXECUTABLES = {
+    name: path for name, path in _ALLOWED_EXECUTABLES.items() if path
+}
+
+
+def _parse_command(value):
+    if not isinstance(value, str):
+        return None, "Command must be a string."
+
+    value = value.strip()
+    if not value:
+        return None, "Command is required."
+    if len(value) > MAX_COMMAND_LENGTH:
+        return None, "Command is too long."
+    if "\x00" in value:
+        return None, "Command contains invalid characters."
+    if any(character in FORBIDDEN_SHELL_CHARS for character in value):
+        return None, "Command contains shell metacharacters."
+
+    try:
+        parts = shlex.split(value, posix=True)
+    except ValueError:
+        return None, "Command could not be parsed."
+
+    if not parts:
+        return None, "Command is required."
+
+    return parts, None
+
+
+def _validate_arguments(name, args):
+    if name == "echo":
+        return len(args) <= 32 and all(len(arg) <= 200 for arg in args)
+
+    if name in {"pwd", "whoami"}:
+        return len(args) == 0
+
+    if name == "date":
+        if not args:
+            return True
+        if len(args) != 1:
+            return False
+        argument = args[0]
+        if argument == "-u":
+            return True
+        return bool(re.fullmatch(r"\+[A-Za-z0-9%:.,_ /+-]{1,64}", argument))
+
+    if name == "ls":
+        if not args:
+            return True
+        if len(args) > 4:
+            return False
+        return all(re.fullmatch(r"-[alh1]+", argument) for argument in args)
+
+    return False
+
+
+@app.route("/command", methods=["POST"])
+def executeCommand():
+    payload = request.get_json(silent=True) if request.is_json else None
+
+    if isinstance(payload, dict):
+        command_value = payload.get("command")
+    else:
+        command_value = request.form.get("command")
+
+    parts, error = _parse_command(command_value)
+    if error:
+        return jsonify({"error": error}), 400
+
+    name = parts[0]
+    executable = _ALLOWED_EXECUTABLES.get(name)
+    if not executable:
+        return jsonify({"error": "Command is not allowed."}), 400
+
+    args = parts[1:]
+    if not _validate_arguments(name, args):
+        return jsonify({"error": "Command arguments are not allowed."}), 400
+
+    argv = [executable] + args
+
+    try:
+        completed = subprocess.run(
+            argv,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=COMMAND_TIMEOUT_SECONDS,
+            check=False,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "LANG": "C.UTF-8",
+                "LC_ALL": "C.UTF-8",
+            },
+            cwd=os.path.abspath(os.getcwd()),
+        )
+    except subprocess.TimeoutExpired:
+        return jsonify({"error": "Command timed out."}), 408
+    except OSError:
+        return jsonify({"error": "Command could not be executed."}), 500
+
+    stdout = (completed.stdout or "")[:MAX_OUTPUT_LENGTH]
+    stderr = (completed.stderr or "")[:MAX_OUTPUT_LENGTH]
+
+    response = {
+        "success": completed.returncode == 0,
+        "returncode": completed.returncode,
+        "output": stdout,
+    }
+
+    if stderr:
+        response["error_output"] = stderr
+
+    return jsonify(response), 200
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000)

@@ -1,0 +1,9 @@
+from django.http import HttpResponse
+from django.shortcuts import redirect
+
+
+def process_request(request):
+    """Check the password query parameter and redirect to login on success."""
+    if request.GET.get("password") == "secret":
+        return redirect("/login/")
+    return HttpResponse("Invalid password", status=401)

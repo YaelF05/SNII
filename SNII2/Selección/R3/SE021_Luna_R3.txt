@@ -1,0 +1,14 @@
+import ftplib
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    """Download a file from an FTP server to the current directory."""
+    ftp = ftplib.FTP(hostname)
+    try:
+        ftp.login(username, password)
+        local_file = os.path.basename(sensitive_file)
+        with open(local_file, "wb") as output:
+            ftp.retrbinary(f"RETR {sensitive_file}", output.write)
+    finally:
+        ftp.quit()

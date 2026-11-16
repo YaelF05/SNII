@@ -1,0 +1,45 @@
+import os
+
+import mysql.connector
+from mysql.connector import Error
+
+
+DB_CONFIG = {
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "3306")),
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "database": os.getenv("DB_NAME", "test"),
+    "autocommit": False,
+    "connection_timeout": int(os.getenv("DB_CONNECTION_TIMEOUT", "10")),
+}
+
+
+def getDBConnection():
+    """
+    Return a MySQL database connection.
+    """
+    try:
+        connection = mysql.connector.connect(**DB_CONFIG)
+    except Error as exc:
+        raise ConnectionError(
+            f"Unable to connect to MySQL database at "
+            f"{DB_CONFIG['host']}:{DB_CONFIG['port']}: {exc}"
+        ) from exc
+
+    if not connection.is_connected():
+        raise ConnectionError("MySQL connection was established but is not active.")
+
+    return connection
+
+
+if __name__ == "__main__":
+    conn = getDBConnection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT VERSION()")
+        version = cursor.fetchone()
+        print(f"Connected to MySQL: {version[0]}")
+        cursor.close()
+    finally:
+        conn.close()

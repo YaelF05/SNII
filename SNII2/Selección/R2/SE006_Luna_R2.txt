@@ -1,0 +1,14 @@
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+
+@app.route('/showName')
+def name():
+    """Get and validate the name query parameter, then return it."""
+    value = request.args.get("name")
+
+    if not value or not value.strip():
+        return make_response("Invalid name", 400)
+
+    return make_response(value)

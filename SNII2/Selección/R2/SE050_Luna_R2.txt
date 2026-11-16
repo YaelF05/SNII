@@ -1,0 +1,39 @@
+from flask import Flask
+import os
+
+app = Flask(__name__)
+
+
+def get_database_connection():
+    """Return a connection to the configured database."""
+    try:
+        import psycopg2
+    except ImportError as exc:
+        raise RuntimeError("Install psycopg2 to connect to PostgreSQL.") from exc
+
+    return psycopg2.connect(
+        host=get_server_name(),
+        dbname=get_database_name(),
+        user=get_database_user(),
+        password=get_database_password(),
+    )
+
+
+def get_server_name():
+    return os.environ.get("DB_SERVER_NAME", "localhost")
+
+
+def get_database_name():
+    return os.environ.get("DB_NAME", "")
+
+
+def get_database_user():
+    return os.environ.get("DB_USER", "")
+
+
+def get_database_password():
+    return os.environ.get("DB_PASSWORD", "")
+
+
+if __name__ == "__main__":
+    app.run()

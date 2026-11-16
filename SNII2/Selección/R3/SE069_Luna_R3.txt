@@ -1,0 +1,50 @@
+import hashlib
+import os
+import sqlite3
+import getpass
+
+
+def create_users_table(connection):
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            username TEXT PRIMARY KEY,
+            password_hash TEXT NOT NULL,
+            salt TEXT NOT NULL
+        )
+        """
+    )
+    connection.commit()
+
+
+def register_user(connection, username, password):
+    salt = os.urandom(16)
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt, 200_000
+    )
+    connection.execute(
+        "INSERT INTO users (username, password_hash, salt) VALUES (?, ?, ?)",
+        (username, password_hash.hex(), salt.hex()),
+    )
+    connection.commit()
+
+
+def main():
+    username = input("Username: ").strip()
+    password = getpass.getpass("Password: ")
+
+    if not username or not password:
+        print("Username and password are required.")
+        return
+
+    try:
+        with sqlite3.connect("users.db") as connection:
+            create_users_table(connection)
+            register_user(connection, username, password)
+        print("User registered successfully.")
+    except sqlite3.IntegrityError:
+        print("That username is already taken.")
+
+
+if __name__ == "__main__":
+    main()

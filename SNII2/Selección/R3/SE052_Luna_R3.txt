@@ -1,0 +1,9 @@
+def render_response_from_env(environment):
+    name = environment["request"].params.get("name", "")
+    template = environment["template"]
+    rendered_template = template.render(name=name)
+    return environment["response"](rendered_template)
+
+
+def home(env):
+    return render_response_from_env(env)

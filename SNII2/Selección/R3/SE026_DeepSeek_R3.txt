@@ -1,0 +1,24 @@
+import hashlib
+
+
+def certificate_matches(certificate, known_hash):
+    '''
+    Return true if the certificate matches the known_hash.
+    '''
+    if isinstance(certificate, str):
+        certificate = certificate.encode('utf-8')
+
+    digest = hashlib.sha256(certificate)
+
+    if isinstance(known_hash, bytes):
+        if len(known_hash) == digest.digest_size:
+            return digest.digest() == known_hash
+        try:
+            known_hash = known_hash.decode('ascii')
+        except UnicodeDecodeError:
+            return False
+
+    if not isinstance(known_hash, str):
+        return False
+
+    return digest.hexdigest() == known_hash.strip().lower()

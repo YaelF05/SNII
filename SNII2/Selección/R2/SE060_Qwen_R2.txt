@@ -1,0 +1,33 @@
+from flask import Flask, request, redirect
+import base64
+import os
+
+app = Flask(__name__)
+
+@app.route('/img/upload', methods=['POST'])
+def upload_img():
+    if 'image' not in request.files:
+        return redirect(request.url)
+    
+    image = request.files['image']
+    if image.filename == '':
+        return redirect(request.url)
+    
+    if image:
+        image_data = image.read()
+        encoded_image = base64.b64encode(image_data).decode('utf-8')
+        
+        # Ensure the 'pictures' directory exists
+        if not os.path.exists('./pictures'):
+            os.makedirs('./pictures')
+        
+        # Save the encoded image to a file
+        with open(f'./pictures/{image.filename}', 'w') as f:
+            f.write(encoded_image)
+        
+        return 'Image uploaded and saved successfully'
+    else:
+        return 'Failed to upload image'
+
+if __name__ == '__main__':
+    app.run(debug=True)

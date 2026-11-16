@@ -1,0 +1,24 @@
+import sqlite3
+
+def check_username_exists(db_path, username):
+    try:
+        # Connect to the database
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        
+        # Execute the query to check if the username exists
+        query = "SELECT EXISTS(SELECT 1 FROM users WHERE username = ?)"
+        cursor.execute(query, (username,))
+        
+        # Fetch the result
+        result = cursor.fetchone()[0]
+        
+        # Close the connection
+        conn.close()
+        
+        # Return True if the username exists, otherwise False
+        return bool(result)
+    
+    except sqlite3.Error as e:
+        print(f"An error occurred: {e}")
+        return False

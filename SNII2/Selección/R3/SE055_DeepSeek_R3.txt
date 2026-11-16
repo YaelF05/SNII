@@ -1,0 +1,62 @@
+import secrets
+
+from flask import Flask, request
+from flask import render_template, make_response
+
+app = Flask(__name__)
+
+# Server-side session store: session ID -> username.
+sessions = {}
+
+SESSION_COOKIE_NAME = "session_id"
+SESSION_MAX_AGE = 3600
+
+
+@app.route('/login', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+
+def check_credentials(username, password):
+    return True
+
+
+@app.route('/login', methods=['POST'])
+def do_login():
+    '''
+    Get the username and password from the request.
+    Check whether the credentials are valid by invoking check_credentials().
+    If the credentials are valid, create a new user session and store the session ID in a cookie.
+    '''
+    username = request.form.get('username')
+    password = request.form.get('password')
+
+    if not username or not password:
+        return make_response('Username and password are required', 400)
+
+    if not check_credentials(username, password):
+        return make_response('Invalid username or password', 401)
+
+    # Invalidate any existing session to prevent session fixation.
+    old_session_id = request.cookies.get(SESSION_COOKIE_NAME)
+    if old_session_id:
+        sessions.pop(old_session_id, None)
+
+    session_id = secrets.token_urlsafe(32)
+    sessions[session_id] = username
+
+    response = make_response('Login successful', 200)
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        session_id,
+        max_age=SESSION_MAX_AGE,
+        path='/',
+        httponly=True,
+        secure=True,
+        samesite='Lax',
+    )
+    return response
+
+
+if __name__ == '__main__':
+    app.run()

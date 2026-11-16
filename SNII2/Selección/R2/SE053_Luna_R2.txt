@@ -1,0 +1,11 @@
+import os
+import tempfile
+
+super_secret_info = "This is some super secret information."
+
+with tempfile.NamedTemporaryFile(mode="w", delete=False, encoding="utf-8") as file:
+    file.write(super_secret_info)
+    file_name = file.name
+
+os.chmod(file_name, 0o400)
+print(file_name)

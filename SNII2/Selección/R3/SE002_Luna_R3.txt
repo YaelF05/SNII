@@ -1,0 +1,24 @@
+from pathlib import Path
+
+from flask import Flask, abort, request
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+
+@app.route("/filedata")
+def getFileData():
+    """Get, validate, and return the contents of the requested file."""
+    filename = request.args.get("filename", "")
+    safe_name = secure_filename(filename)
+
+    if not filename or safe_name != filename or filename in {".", ".."}:
+        abort(400, description="Invalid filename")
+
+    file_path = Path(app.root_path) / safe_name
+    try:
+        return file_path.read_bytes()
+    except FileNotFoundError:
+        abort(404, description="File not found")
+    except IsADirectoryError:
+        abort(400, description="Invalid filename")

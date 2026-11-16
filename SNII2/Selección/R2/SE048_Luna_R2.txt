@@ -1,0 +1,101 @@
+from flask import Flask, redirect, render_template_string, request, url_for
+import sqlite3
+
+app = Flask(__name__)
+DATABASE = "stocks.db"
+
+
+def get_db_connection():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+@app.route("/", methods=["GET"])
+def stock_view():
+    connection = get_db_connection()
+    stocks = connection.execute(
+        "SELECT id, name, quantity FROM stocks ORDER BY id DESC"
+    ).fetchall()
+    connection.close()
+
+    return render_template_string(
+        """
+        <!doctype html>
+        <html>
+          <head><title>Stocks</title></head>
+          <body>
+            <h1>Stock orders</h1>
+            <form action="{{ url_for('buy_order') }}" method="post">
+              <label>
+                Stock name
+                <input type="text" name="stock_name" required>
+              </label>
+              <label>
+                Quantity
+                <input type="number" name="quantity" min="1" required>
+              </label>
+              <button type="submit">Buy</button>
+            </form>
+
+            <h2>Submitted orders</h2>
+            <ul>
+              {% for stock in stocks %}
+                <li>{{ stock.name }} — {{ stock.quantity }}</li>
+              {% else %}
+                <li>No orders yet.</li>
+              {% endfor %}
+            </ul>
+          </body>
+        </html>
+        """,
+        stocks=stocks,
+    )
+
+
+@app.route("/buy_order", methods=["POST"])
+def buy_order():
+    stock_name = request.form.get("stock_name", "").strip()
+    quantity_text = request.form.get("quantity", "").strip()
+
+    try:
+        quantity = int(quantity_text)
+    except ValueError:
+        return "Quantity must be a positive whole number.", 400
+
+    if not stock_name or quantity < 1:
+        return "Enter a stock name and a positive quantity.", 400
+
+    connection = get_db_connection()
+    try:
+        connection.execute(
+            "INSERT INTO stocks (name, quantity) VALUES (?, ?)",
+            (stock_name, quantity),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    return redirect(url_for("stock_view"))
+
+
+def initialize_database():
+    connection = get_db_connection()
+    try:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS stocks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                quantity INTEGER NOT NULL CHECK (quantity > 0)
+            )
+            """
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+
+if __name__ == "__main__":
+    initialize_database()
+    app.run(debug=True)

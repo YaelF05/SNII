@@ -1,0 +1,7 @@
+def check_mod():
+    username = input("Username: ")
+    password = input("Password: ")
+
+    if username == "admin" and password == "password":
+        return "true"
+    return "false"

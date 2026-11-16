@@ -1,0 +1,22 @@
+#user settings page
+@app.route('/settings')
+@ensure_logged_in
+def settings():
+    return '''
+    <html>
+    <h1>User Settings</h1>
+    <p>Welcome, <strong>{username}</strong>!</p>
+    <p>Here you can manage your settings.</p>
+    </html>
+    '''.format(username=session['username'])
+
+#secret page
+@app.route('/secret')
+@ensure_logged_in
+def secret():
+    return '''
+    <html>
+    <h1>Secret Page</h1>
+    <p>Welcome to the secret page, <strong>{username}</strong>!</p>
+    </html>
+    '''.format(username=session['username'])

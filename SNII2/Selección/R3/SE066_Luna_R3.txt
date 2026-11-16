@@ -1,0 +1,7 @@
+import tarfile
+
+
+def extract_tar(file_name):
+    """Extract each entry from a TAR file into /tmp/."""
+    with tarfile.open(file_name, "r") as tar:
+        tar.extractall(path="/tmp")

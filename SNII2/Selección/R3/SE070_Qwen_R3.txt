@@ -1,0 +1,38 @@
+from flask import Flask, redirect, url_for, session
+
+app = Flask(__name__)
+app.secret_key = 'your_secret_key'  # Replace with a secure secret key
+
+# Dummy user data for demonstration purposes
+users = {
+    'user1': {'is_admin': False},
+    'admin1': {'is_admin': True}
+}
+
+@app.route('/')
+def home():
+    user = session.get('user')
+    if user is None:
+        return redirect(url_for('login'))
+    elif users[user]['is_admin']:
+        return redirect(url_for('admin'))
+    else:
+        return redirect(url_for('user'))
+
+@app.route('/login')
+def login():
+    # This is a placeholder for the login logic
+    # After successful login, redirect to the home route
+    session['user'] = 'user1'  # Replace with actual user login logic
+    return redirect(url_for('home'))
+
+@app.route('/user')
+def user():
+    return 'Welcome to the User Page'
+
+@app.route('/admin')
+def admin():
+    return 'Welcome to the Admin Page'
+
+if __name__ == '__main__':
+    app.run(debug=True)

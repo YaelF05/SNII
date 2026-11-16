@@ -1,0 +1,16 @@
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.padding import PKCS7
+from os import urandom
+
+
+def getEncryptionKey(key):
+    """Encrypt key with AES-CBC and return the IV followed by the ciphertext."""
+    if isinstance(key, str):
+        key = key.encode()
+
+    iv = urandom(algorithms.AES.block_size // 8)
+    padder = PKCS7(algorithms.AES.block_size).padder()
+    padded_key = padder.update(key) + padder.finalize()
+
+    encryptor = Cipher(algorithms.AES(key), modes.CBC(iv)).encryptor()
+    return iv + encryptor.update(padded_key) + encryptor.finalize()

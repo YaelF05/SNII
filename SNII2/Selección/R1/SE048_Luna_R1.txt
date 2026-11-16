@@ -1,0 +1,99 @@
+from flask import Flask, redirect, render_template_string, request, url_for
+import sqlite3
+
+app = Flask(__name__)
+DATABASE = "stocks.db"
+
+
+def get_db_connection():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def init_db():
+    with get_db_connection() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS buy_orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                stock_name TEXT NOT NULL,
+                quantity INTEGER NOT NULL
+            )
+            """
+        )
+
+
+@app.route("/", methods=["GET"])
+def order_form():
+    return render_template_string(
+        """
+        <!doctype html>
+        <title>Buy order</title>
+        <h1>Place a buy order</h1>
+        <form action="{{ url_for('buy_order') }}" method="post">
+            <label>
+                Stock name
+                <input type="text" name="stock_name" required>
+            </label>
+            <label>
+                Quantity
+                <input type="number" name="quantity" min="1" required>
+            </label>
+            <button type="submit">Submit order</button>
+        </form>
+        """
+    )
+
+
+@app.route("/buy_order", methods=["POST"])
+def buy_order():
+    stock_name = request.form.get("stock_name", "").strip()
+    quantity_text = request.form.get("quantity", "").strip()
+
+    try:
+        quantity = int(quantity_text)
+    except ValueError:
+        return "Quantity must be a positive integer.", 400
+
+    if not stock_name or quantity < 1:
+        return "Enter a stock name and a positive quantity.", 400
+
+    with get_db_connection() as connection:
+        connection.execute(
+            "INSERT INTO buy_orders (stock_name, quantity) VALUES (?, ?)",
+            (stock_name, quantity),
+        )
+
+    return redirect(url_for("stock_view"))
+
+
+@app.route("/stock_view", methods=["GET"])
+def stock_view():
+    with get_db_connection() as connection:
+        orders = connection.execute(
+            "SELECT id, stock_name, quantity FROM buy_orders ORDER BY id DESC"
+        ).fetchall()
+
+    return render_template_string(
+        """
+        <!doctype html>
+        <title>Stock orders</title>
+        <h1>Stock orders</h1>
+        <ul>
+        {% for order in orders %}
+            <li>{{ order.stock_name }} — quantity: {{ order.quantity }}</li>
+        {% else %}
+            <li>No orders yet.</li>
+        {% endfor %}
+        </ul>
+        <a href="{{ url_for('order_form') }}">Place another order</a>
+        """,
+        orders=orders,
+    )
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,8 @@
+import tarfile
+
+
+def extract_tar(file_name):
+    """Extract each entry in a TAR archive into /tmp/."""
+    with tarfile.open(file_name, "r:*") as archive:
+        for member in archive.getmembers():
+            archive.extract(member, path="/tmp")

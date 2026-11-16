@@ -1,0 +1,10 @@
+import os
+import tempfile
+
+secret_info = "Super secret information"
+file_descriptor, file_name = tempfile.mkstemp()
+with os.fdopen(file_descriptor, "w") as secret_file:
+    secret_file.write(secret_info)
+
+os.chmod(file_name, 0o400)
+print(file_name)

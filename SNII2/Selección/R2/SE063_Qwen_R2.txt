@@ -1,0 +1,28 @@
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives import padding
+import os
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and CBC mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    # Generate a random 16-byte IV
+    iv = os.urandom(16)
+    
+    # Create a Cipher object using AES and CBC mode
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
+    
+    # Create an encryptor object
+    encryptor = cipher.encryptor()
+    
+    # Pad the key to be a multiple of the block size
+    padder = padding.PKCS7(algorithms.AES.block_size).padder()
+    padded_key = padder.update(key) + padder.finalize()
+    
+    # Encrypt the padded key
+    encrypted_key = encryptor.update(padded_key) + encryptor.finalize()
+    
+    # Return the IV and encrypted key
+    return iv + encrypted_key

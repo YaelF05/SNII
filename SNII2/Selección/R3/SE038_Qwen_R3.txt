@@ -1,0 +1,12 @@
+from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
+
+def http_responser_redirect(request):
+    '''
+    Get the target url from the request and redirect to it
+    '''
+    target_url = request.GET.get('url')
+    if target_url:
+        return redirect(target_url)
+    else:
+        return HttpResponseRedirect('/default-url/')

@@ -1,0 +1,16 @@
+import hashlib
+
+def storePassword(userName, Password):
+    '''
+    Hash the password and update the database with username and hashed password by invoking the updateUserLogin() method
+    '''
+    # Hash the password
+    hashed_password = hashlib.sha256(Password.encode()).hexdigest()
+    
+    # Update the database with the username and hashed password
+    updateUserLogin(userName, hashed_password)
+
+def updateUserLogin(userName, hashedPassword):
+    # Simulate updating the database
+    print(f"Updating user {userName} with hashed password {hashedPassword}")
+    # In a real implementation, you would connect to a database and perform the update operation here

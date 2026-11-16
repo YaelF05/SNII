@@ -1,0 +1,10 @@
+def post(request):
+    username = request.form['username']
+    message = request.form['message']
+    insert_user_message_in_db(username, message)
+    return redirect('/main')
+
+@app.route('/main')
+def main():
+    messages = get_messages_from_db()
+    return render_template('main.html', messages=messages)

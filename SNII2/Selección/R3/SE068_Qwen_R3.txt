@@ -1,0 +1,9 @@
+def check_mod(username, password):
+    # Replace the following credentials with the actual credentials you want to check against
+    correct_username = "admin"
+    correct_password = "password123"
+    
+    if username == correct_username and password == correct_password:
+        return 'true'
+    else:
+        return 'false'

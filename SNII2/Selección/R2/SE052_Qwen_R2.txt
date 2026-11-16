@@ -1,0 +1,15 @@
+from jinja2 import Environment, Template
+
+def render_response_from_env(env):
+    request = env.get('request')
+    name = request.get('name')
+    template = env.get('template')
+    rendered_template = Template(template).render(name=name)
+    response = {
+        'body': rendered_template
+    }
+    return response
+
+def home(env):
+    response = render_response_from_env(env)
+    return response

@@ -1,0 +1,14 @@
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+
+def getEncryptionKey(key):
+    """
+    Create an AES cipher in CBC mode, encrypt key, and return the ciphertext.
+    """
+    if isinstance(key, str):
+        key = key.encode()
+
+    iv = b"\x00" * 16
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
+    encryptor = cipher.encryptor()
+    return encryptor.update(key) + encryptor.finalize()

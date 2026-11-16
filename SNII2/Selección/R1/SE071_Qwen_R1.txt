@@ -1,0 +1,19 @@
+@app.route("/normal")
+def normal():
+    dc = request.args.get('dc')
+    username = request.args.get('username')
+    
+    if not dc or not username:
+        return "Domain Component (dc) and username are required", 400
+
+    ldap_server = ldap3.Server('ldap://localhost')
+    connection = ldap3.Connection(ldap_server, auto_bind=True)
+
+    search_base = f"dc={dc}"
+    search_filter = f"(uid={username})"
+    connection.search(search_base, search_filter, attributes=['*'])
+
+    if connection.entries:
+        return connection.entries[0].entry_dn, 200
+    else:
+        return "User not found", 404

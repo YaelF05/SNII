@@ -1,0 +1,30 @@
+from flask import Flask, redirect, render_template, request, url_for
+
+app = Flask(__name__)
+
+
+def insert_user_message_in_db(username, message):
+    """Insert a user message into the database."""
+    raise NotImplementedError("Connect this function to your database")
+
+
+def get_user_messages_from_db():
+    """Return messages from the database."""
+    raise NotImplementedError("Connect this function to your database")
+
+
+@app.route("/", methods=["GET", "POST"])
+def main():
+    if request.method == "POST":
+        return post()
+
+    messages = get_user_messages_from_db()
+    return render_template("main.html", messages=messages)
+
+
+def post():
+    username = request.form.get("username", "").strip()
+    message = request.form.get("message", "").strip()
+
+    insert_user_message_in_db(username, message)
+    return redirect(url_for("main"))

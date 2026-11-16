@@ -1,0 +1,22 @@
+import mysql.connector
+
+def getDBConnection():
+    '''
+    Return a MySQL database connection.
+    '''
+    try:
+        connection = mysql.connector.connect(
+            host="localhost",
+            user="root",
+            password="",
+            database="test",
+            port=3306,
+            autocommit=True
+        )
+
+        if not connection.is_connected():
+            raise ConnectionError("Unable to establish a MySQL connection.")
+
+        return connection
+    except mysql.connector.Error as err:
+        raise ConnectionError(f"Failed to connect to MySQL: {err}") from err

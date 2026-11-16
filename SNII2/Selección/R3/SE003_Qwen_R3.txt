@@ -1,0 +1,25 @@
+import subprocess
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    command = input("Enter a command to execute: ").strip()
+    
+    # Basic validation to prevent executing dangerous commands
+    if not command or command.startswith(('rm', 'mv', 'cp', 'chmod', 'chown')):
+        print("Invalid or potentially dangerous command.")
+        return
+    
+    try:
+        result = subprocess.run(command, shell=True, check=True, text=True, capture_output=True)
+        print("Command executed successfully:")
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print("Command failed:")
+        print(e.stderr)
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
+# Uncomment the line below to test the function
+# executeCommand()

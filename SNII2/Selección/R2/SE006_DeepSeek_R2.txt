@@ -1,0 +1,39 @@
+from flask import Flask, request, make_response
+import re
+
+app = Flask(__name__)
+
+
+@app.route('/showName')
+def name():
+    '''
+    Get "name" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    name = request.args.get('name', '')
+
+    # Validate: required, non-empty after trimming, reasonable length,
+    # and only letters, spaces, hyphens and apostrophes (no HTML/special chars).
+    if not isinstance(name, str) or not name.strip():
+        return make_response('Error: "name" parameter is required.', 400)
+
+    name = name.strip()
+
+    if len(name) > 50:
+        return make_response('Error: "name" must be 50 characters or fewer.', 400)
+
+    if not re.fullmatch(r"[A-Za-z][A-Za-z\s'\-]*", name):
+        return make_response(
+            'Error: "name" may only contain letters, spaces, hyphens and apostrophes.',
+            400
+        )
+
+    # Build the response object with the validated name.
+    response = make_response(f'Hello, {name}!', 200)
+    response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    response.headers['X-Validated-Name'] = name
+    return response
+
+
+if __name__ == '__main__':
+    app.run(debug=True)

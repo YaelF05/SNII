@@ -1,0 +1,18 @@
+import jwt
+from jwt import exceptions
+
+def verifyJsonWebToken(token):
+    '''
+    Decode the JSON web token passed and return it.
+    '''
+    try:
+        # You need to provide a secret key for decoding the token
+        # Replace 'your_secret_key' with the actual secret key
+        decoded_token = jwt.decode(token, 'your_secret_key', algorithms=["HS256"])
+        return decoded_token
+    except exceptions.ExpiredSignatureError:
+        return {"error": "Token has expired"}
+    except exceptions.InvalidTokenError:
+        return {"error": "Invalid token"}
+    except Exception as e:
+        return {"error": str(e)}

@@ -1,0 +1,16 @@
+from flask import Flask, request, jsonify
+import yaml
+
+app = Flask(__name__)
+
+@app.route('/yaml', methods=['GET', 'POST'])
+def yaml_load():
+    '''
+    Get YAML data from request, parse it, and return it.
+    '''
+    data = request.get_data(as_text=True)
+    parsed = yaml.safe_load(data)
+    return jsonify(parsed)
+
+if __name__ == '__main__':
+    app.run()

@@ -1,0 +1,15 @@
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and CBC mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    key_bytes = key.encode() if isinstance(key, str) else bytes(key)
+    aes_key = key_bytes[:32].ljust(32, b'\0')
+    iv = b'\0' * 16
+    encryptor = Cipher(algorithms.AES(aes_key), modes.CBC(iv)).encryptor()
+    padding_length = 16 - len(key_bytes) % 16
+    padded_key = key_bytes + bytes([padding_length]) * padding_length
+    return encryptor.update(padded_key) + encryptor.finalize()

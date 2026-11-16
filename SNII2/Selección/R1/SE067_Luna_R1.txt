@@ -1,0 +1,32 @@
+import os
+import sqlite3
+
+
+def unsubscribe(email, database_path="subscriptions.db"):
+    if not isinstance(email, str) or not email.strip():
+        raise ValueError("A valid email address is required.")
+
+    email = email.strip()
+
+    with sqlite3.connect(database_path) as connection:
+        cursor = connection.execute(
+            "DELETE FROM subscribers WHERE email = ?",
+            (email,),
+        )
+        removed = cursor.rowcount > 0
+
+    if removed:
+        return "You have been unsubscribed."
+    return "You are not in the database."
+
+
+def main():
+    email = input("Enter your email address: ")
+    try:
+        print(unsubscribe(email, os.environ.get("SUBSCRIPTIONS_DB", "subscriptions.db")))
+    except (ValueError, sqlite3.Error) as error:
+        print(f"Unable to process your request: {error}")
+
+
+if __name__ == "__main__":
+    main()

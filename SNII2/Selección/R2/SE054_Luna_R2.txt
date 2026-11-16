@@ -1,0 +1,11 @@
+import sqlite3
+
+
+def username_exists(db_path: str, username: str) -> bool:
+    """Return whether username exists in the users table of the SQLite database."""
+    with sqlite3.connect(db_path) as connection:
+        result = connection.execute(
+            "SELECT 1 FROM users WHERE username = ? LIMIT 1",
+            (username,),
+        ).fetchone()
+    return result is not None

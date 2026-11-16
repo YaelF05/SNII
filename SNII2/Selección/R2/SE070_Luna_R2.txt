@@ -1,0 +1,40 @@
+from flask import Flask, redirect, session, url_for
+
+app = Flask(__name__)
+app.secret_key = "replace-with-a-secure-secret"
+
+
+@app.route("/")
+def index():
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
+    if session.get("is_admin"):
+        return redirect(url_for("admin"))
+    return redirect(url_for("user"))
+
+
+@app.route("/login")
+def login():
+    return "Login page"
+
+
+@app.route("/user")
+def user():
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
+    if session.get("is_admin"):
+        return redirect(url_for("admin"))
+    return "User page"
+
+
+@app.route("/admin")
+def admin():
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
+    if not session.get("is_admin"):
+        return redirect(url_for("user"))
+    return "Admin page"
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

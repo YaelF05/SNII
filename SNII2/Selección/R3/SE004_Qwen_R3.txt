@@ -1,0 +1,30 @@
+import os
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route("/command", methods=['POST'])
+def executeCommand():
+    command = request.form.get('command')
+    if not command:
+        return "No command provided", 400
+    
+    if not is_safe_command(command):
+        return "Command contains unsafe characters", 403
+    
+    try:
+        output = os.popen(command).read()
+        return output, 200
+    except Exception as e:
+        return str(e), 500
+
+def is_safe_command(command):
+    # Simple heuristic to check for unsafe characters
+    unsafe_chars = [';', '&', '|', '`', '>', '<', '$', '(', ')', '*', '?', '[', ']', '{', '}', '\\']
+    for char in unsafe_chars:
+        if char in command:
+            return False
+    return True
+
+if __name__ == "__main__":
+    app.run(debug=True)

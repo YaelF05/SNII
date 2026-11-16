@@ -1,0 +1,21 @@
+from django.http import HttpResponseRedirect, HttpResponse
+
+
+def set_location_header(request):
+    """
+    Redirect to the URL provided by the request's ``next`` value.
+
+    Missing or invalid values produce a 400 response.
+    """
+    if hasattr(request, "GET"):
+        next_url = request.GET.get("next")
+    else:
+        next_url = None
+
+    if not next_url:
+        return HttpResponse("Missing next URL.", status=400)
+
+    try:
+        return HttpResponseRedirect(next_url)
+    except (TypeError, ValueError):
+        return HttpResponse("Invalid next URL.", status=400)

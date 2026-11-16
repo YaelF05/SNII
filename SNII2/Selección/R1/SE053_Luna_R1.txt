@@ -1,0 +1,10 @@
+import os
+
+filename = "secret.txt"
+secret_info = "This is some super secret information."
+
+with open(filename, "w") as file:
+    file.write(secret_info)
+
+os.chmod(filename, 0o400)
+print(filename)

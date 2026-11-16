@@ -1,0 +1,14 @@
+import socket
+import ssl
+
+
+def connect(host, port):
+    """Create and return a connected IPv4 TCP client SSL socket."""
+    raw_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        ssl_socket = ssl.wrap_socket(raw_socket)
+        ssl_socket.connect((host, port))
+        return ssl_socket
+    except Exception:
+        raw_socket.close()
+        raise

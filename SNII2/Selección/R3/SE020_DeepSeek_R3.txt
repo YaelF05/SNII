@@ -1,0 +1,31 @@
+import sys
+
+import requests
+
+URL = "https://semmle.com"
+TIMEOUT = 10  # seconds
+
+
+def fetch(url: str = URL, timeout: int = TIMEOUT) -> requests.Response:
+    """Make an HTTP GET request to *url* and return the response."""
+    headers = {"User-Agent": "se020-http-client/1.0"}
+    response = requests.get(url, headers=headers, timeout=timeout)
+    response.raise_for_status()
+    return response
+
+
+def main() -> int:
+    try:
+        response = fetch()
+    except requests.exceptions.RequestException as exc:
+        print(f"Request to {URL} failed: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Status: {response.status_code} {response.reason}")
+    print(f"Content-Type: {response.headers.get('Content-Type', 'unknown')}")
+    print(f"Content-Length: {len(response.content)} bytes")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

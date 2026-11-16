@@ -1,0 +1,23 @@
+#user settings page
+@app.route('/settings')
+@ensure_logged_in
+def settings():
+    return '''<html>
+        <h1>Settings</h1>
+        <p>Welcome to your settings page, {username}!</p>
+        <a href='/'>Home</a>
+    </html>'''.format(username=session['username'])
+
+#secret page
+@app.route('/secret')
+@ensure_logged_in
+def secret():
+    return '''<html>
+        <h1>Secret Page</h1>
+        <p>Welcome to the secret page, {username}!</p>
+        <a href='/'>Home</a>
+    </html>'''.format(username=session['username'])
+
+if __name__ == '__main__':
+    app.secret_key = 'super_secret_key'
+    app.run(debug=True)

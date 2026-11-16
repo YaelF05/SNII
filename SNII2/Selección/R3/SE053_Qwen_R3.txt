@@ -1,0 +1,18 @@
+import os
+import stat
+
+# Create a string with some super secret info
+secret_info = "This is a super secret message!"
+
+# Define the file name
+file_name = "secret_message.txt"
+
+# Create the file and write the super secret info to it
+with open(file_name, 'w') as file:
+    file.write(secret_info)
+
+# Change the permissions of the file to read-only for the owner
+os.chmod(file_name, stat.S_IRUSR)
+
+# Print the name of the file to the screen
+print(f"File created and permissions set: {file_name}")

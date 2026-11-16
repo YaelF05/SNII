@@ -1,0 +1,15 @@
+from flask import Flask, jsonify, request
+import yaml
+
+app = Flask(__name__)
+
+
+@app.route("/yaml", methods=["POST"])
+def yaml_load():
+    """Get YAML data from the request, parse it, and return it."""
+    try:
+        data = yaml.safe_load(request.get_data(as_text=True))
+    except yaml.YAMLError as exc:
+        return jsonify({"error": "Invalid YAML", "details": str(exc)}), 400
+
+    return jsonify(data)

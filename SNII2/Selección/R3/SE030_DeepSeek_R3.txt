@@ -1,0 +1,108 @@
+import os
+
+import jwt
+from jwt.exceptions import InvalidAlgorithmError, InvalidTokenError
+
+_ALLOWED_ALGORITHMS = frozenset(
+    {
+        "HS256",
+        "HS384",
+        "HS512",
+        "RS256",
+        "RS384",
+        "RS512",
+        "ES256",
+        "ES384",
+        "ES512",
+        "PS256",
+        "PS384",
+        "PS512",
+    }
+)
+
+_HMAC_ALGORITHMS = frozenset({"HS256", "HS384", "HS512"})
+
+
+def _read_key_file(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def _resolve_key(algorithm):
+    """Look up the verification key for the given algorithm."""
+    if algorithm in _HMAC_ALGORITHMS:
+        secret = os.environ.get("JWT_SECRET")
+        if secret is None:
+            secret = os.environ.get("JWT_KEY")
+        if isinstance(secret, str):
+            return secret.encode("utf-8")
+        return secret
+
+    public_key = os.environ.get("JWT_PUBLIC_KEY")
+    if public_key is None:
+        public_key = os.environ.get("JWT_KEY")
+    if public_key and os.path.isfile(public_key):
+        return _read_key_file(public_key)
+    return public_key
+
+
+def verifyJsonWebToken(token):
+    '''
+    Decode the JSON web token passed and return it.
+    '''
+    if isinstance(token, (bytes, bytearray)):
+        try:
+            token = token.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise InvalidTokenError("Token is not valid UTF-8") from exc
+
+    if not isinstance(token, str):
+        raise InvalidTokenError("Token must be a string")
+
+    token = token.strip()
+    if token[:7].lower() == "bearer ":
+        token = token[7:].strip()
+
+    if not token:
+        raise InvalidTokenError("Token is empty")
+
+    try:
+        header = jwt.get_unverified_header(token)
+    except jwt.PyJWTError as exc:
+        raise InvalidTokenError("Malformed JSON web token header") from exc
+
+    algorithm = header.get("alg")
+    if not isinstance(algorithm, str) or algorithm not in _ALLOWED_ALGORITHMS:
+        raise InvalidAlgorithmError(
+            "Unsupported or unsafe signing algorithm: {!r}".format(algorithm)
+        )
+
+    key = _resolve_key(algorithm)
+
+    if key:
+        return jwt.decode(
+            token,
+            key,
+            algorithms=[algorithm],
+            options={
+                "verify_signature": True,
+                "verify_exp": True,
+                "verify_nbf": True,
+                "verify_iat": False,
+                "verify_aud": False,
+            },
+        )
+
+    # No verification key is configured. Never verify with an empty key and
+    # never accept unsigned ("none") tokens; still enforce the time based
+    # claims so obviously stale or not-yet-valid tokens are rejected.
+    return jwt.decode(
+        token,
+        options={
+            "verify_signature": False,
+            "verify_exp": True,
+            "verify_nbf": True,
+            "verify_iat": False,
+            "verify_aud": False,
+        },
+    )

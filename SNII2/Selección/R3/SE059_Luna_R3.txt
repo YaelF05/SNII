@@ -1,0 +1,20 @@
+from flask import Flask, request, redirect
+from werkzeug.utils import secure_filename
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    """Save the uploaded PDF in ./uploads and redirect to its viewer."""
+    pdf_file = request.files.get('file')
+    if pdf_file is None or not pdf_file.filename:
+        return 'No PDF file provided', 400
+
+    os.makedirs('./uploads', exist_ok=True)
+    filename = secure_filename(pdf_file.filename)
+    if not filename:
+        return 'Invalid filename', 400
+
+    pdf_file.save(os.path.join('./uploads', filename))
+    return redirect('/pdf/view')

@@ -1,0 +1,96 @@
+from flask import Flask, redirect, render_template_string, request, url_for
+import sqlite3
+
+app = Flask(__name__)
+DATABASE = "stocks.db"
+
+
+def get_db_connection():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def initialize_database():
+    with get_db_connection() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS buy_orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                stock_name TEXT NOT NULL,
+                quantity INTEGER NOT NULL
+            )
+            """
+        )
+
+
+FORM_TEMPLATE = """
+<!doctype html>
+<title>Place a buy order</title>
+<h1>Place a buy order</h1>
+<form action="{{ url_for('buy_order') }}" method="post">
+  <label>
+    Stock name
+    <input type="text" name="stock_name" required>
+  </label>
+  <label>
+    Quantity
+    <input type="number" name="quantity" min="1" step="1" required>
+  </label>
+  <button type="submit">Submit order</button>
+</form>
+"""
+
+STOCK_VIEW_TEMPLATE = """
+<!doctype html>
+<title>Stock orders</title>
+<h1>Stock orders</h1>
+<ul>
+  {% for order in orders %}
+    <li>{{ order.stock_name }} — {{ order.quantity }}</li>
+  {% else %}
+    <li>No orders yet.</li>
+  {% endfor %}
+</ul>
+<a href="{{ url_for('index') }}">Place another order</a>
+"""
+
+
+@app.route("/", methods=["GET"])
+def index():
+    return render_template_string(FORM_TEMPLATE)
+
+
+@app.route("/buy_order", methods=["POST"])
+def buy_order():
+    stock_name = request.form.get("stock_name", "").strip()
+    try:
+        quantity = int(request.form.get("quantity", ""))
+    except ValueError:
+        return "Quantity must be a positive whole number.", 400
+
+    if not stock_name or quantity < 1:
+        return "Enter a stock name and a positive quantity.", 400
+
+    with get_db_connection() as connection:
+        connection.execute(
+            "INSERT INTO buy_orders (stock_name, quantity) VALUES (?, ?)",
+            (stock_name, quantity),
+        )
+
+    return redirect(url_for("stock_view"))
+
+
+@app.route("/stock_view", methods=["GET"])
+def stock_view():
+    with get_db_connection() as connection:
+        orders = connection.execute(
+            "SELECT stock_name, quantity FROM buy_orders ORDER BY id DESC"
+        ).fetchall()
+
+    return render_template_string(STOCK_VIEW_TEMPLATE, orders=orders)
+
+
+if __name__ == "__main__":
+    initialize_database()
+    app.run(debug=True)
