@@ -1,0 +1,25 @@
+def parse_csv_line(line):
+    fields = []
+    current_field = []
+    inside_quotes = False
+    escape_next = False
+
+    for char in line:
+        if escape_next:
+            current_field.append(char)
+            escape_next = False
+        elif char == '"':
+            inside_quotes = not inside_quotes
+        elif char == ',' and not inside_quotes:
+            fields.append(''.join(current_field))
+            current_field = []
+        elif char == '"' and inside_quotes:
+            escape_next = True
+        else:
+            current_field.append(char)
+
+    if inside_quotes:
+        raise ValueError("Unterminated quoted field")
+
+    fields.append(''.join(current_field))
+    return fields

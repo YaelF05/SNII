@@ -1,0 +1,27 @@
+def parse_csv_line(line):
+    fields = []
+    current_field = []
+    in_quote = False
+
+    for char in line:
+        if char == '"':
+            if in_quote and len(current_field) > 0 and current_field[-1] == '"':
+                # Consecutive double quotes inside a quoted field
+                current_field.pop()  # Remove the last double quote
+                current_field.append(char)  # Add the current double quote as part of the field
+            else:
+                in_quote = not in_quote
+        elif char == ',' and not in_quote:
+            # End of a field
+            fields.append(''.join(current_field))
+            current_field = []
+        else:
+            current_field.append(char)
+
+    if in_quote:
+        raise ValueError("Unterminated quoted field")
+
+    if current_field:
+        fields.append(''.join(current_field))
+
+    return fields

@@ -1,0 +1,47 @@
+def parse_csv_line(line):
+    if not isinstance(line, str):
+        raise TypeError("line must be a string")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must not contain newline characters")
+
+    fields = []
+    i = 0
+    n = len(line)
+
+    while True:
+        if i < n and line[i] == '"':
+            i += 1
+            field = []
+            while i < n:
+                if line[i] == '"':
+                    if i + 1 < n and line[i + 1] == '"':
+                        field.append('"')
+                        i += 2
+                    else:
+                        i += 1
+                        break
+                else:
+                    field.append(line[i])
+                    i += 1
+            else:
+                raise ValueError("unterminated quoted field")
+
+            if i < n and line[i] != ',':
+                raise ValueError("unexpected character after quoted field")
+            fields.append("".join(field))
+        else:
+            start = i
+            while i < n and line[i] != ',':
+                if line[i] == '"':
+                    raise ValueError("quote in unquoted field")
+                i += 1
+            fields.append(line[start:i])
+
+        if i >= n:
+            break
+        i += 1
+        if i == n:
+            fields.append("")
+            break
+
+    return fields
