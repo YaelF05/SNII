@@ -1,0 +1,20 @@
+def decode_rle(data):
+    decoded = []
+    i = 0
+    while i < len(data):
+        if not data[i].isdigit():
+            raise ValueError("Invalid RLE data: count is not a digit")
+        
+        count = ""
+        while i < len(data) and data[i].isdigit():
+            count += data[i]
+            i += 1
+        
+        if i >= len(data):
+            raise ValueError("Invalid RLE data: no character to repeat after count")
+        
+        char = data[i]
+        decoded.append(char * int(count))
+        i += 1
+    
+    return ''.join(decoded)

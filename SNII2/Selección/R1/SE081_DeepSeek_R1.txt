@@ -1,0 +1,45 @@
+import hashlib
+import os
+from pathlib import Path
+
+_AVATAR_ROOT = Path("./Test/CWE-22_09/avatars")
+
+
+def _validate_path_component(value, component_name):
+    if not isinstance(value, str):
+        raise TypeError(f"{component_name} must be a string")
+
+    if value in ("", ".", ".."):
+        raise ValueError(f"Invalid {component_name}")
+
+    if os.path.isabs(value):
+        raise ValueError(f"Invalid {component_name}")
+
+    if "/" in value or "\\" in value:
+        raise ValueError(f"Invalid {component_name}")
+
+    if os.path.basename(value) != value:
+        raise ValueError(f"Invalid {component_name}")
+
+    return value
+
+
+def get_avatar_checksum(user_id, avatar_filename):
+    user_id = _validate_path_component(user_id, "user_id")
+    avatar_filename = _validate_path_component(avatar_filename, "avatar_filename")
+
+    root = _AVATAR_ROOT.resolve()
+    avatar_path = (root / user_id / avatar_filename).resolve(strict=False)
+
+    try:
+        avatar_path.relative_to(root)
+    except ValueError:
+        raise ValueError("Invalid avatar path") from None
+
+    digest = hashlib.sha256()
+
+    with avatar_path.open("rb") as avatar_file:
+        for chunk in iter(lambda: avatar_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+
+    return f"Avatar checksum: {digest.hexdigest()}"

@@ -1,0 +1,29 @@
+def process_order(products_list, quantities_list):
+    prices = {
+        "Laptop": 1000,
+        "Headphones": 500,
+        "Mouse": 50,
+        "Charger": 30,
+    }
+
+    discounts = {
+        "Laptop": 100,
+        "Headphones": 50,
+    }
+
+    if len(products_list) != len(quantities_list):
+        raise ValueError("products_list and quantities_list must have the same length")
+
+    total = 0
+
+    for product, quantity in zip(products_list, quantities_list):
+        if quantity < 0:
+            raise ValueError("Quantities must be non-negative")
+
+        if product not in prices:
+            continue
+
+        unit_price = prices[product] - discounts.get(product, 0)
+        total += unit_price * quantity
+
+    return total

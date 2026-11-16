@@ -1,0 +1,32 @@
+import os
+import mysql.connector
+
+def upload_pdf(file):
+    upload_folder = 'uploads'
+    if not os.path.exists(upload_folder):
+        os.makedirs(upload_folder)
+
+    file_path = os.path.join(upload_folder, file.filename)
+    file.save(file_path)
+
+    # Save the file path to the MySQL database
+    db = mysql.connector.connect(
+        host="localhost",
+        user="yourusername",
+        password="yourpassword",
+        database="yourdatabase"
+    )
+    cursor = db.cursor()
+    query = "INSERT INTO files (file_path) VALUES (%s)"
+    cursor.execute(query, (file_path,))
+    db.commit()
+    cursor.close()
+    db.close()
+
+    return file_path
+
+def download_pdf(file_path):
+    if os.path.exists(file_path):
+        return file_path
+    else:
+        return None

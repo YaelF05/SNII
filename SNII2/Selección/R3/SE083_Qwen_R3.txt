@@ -1,0 +1,21 @@
+def decode_rle(data):
+    decoded_string = []
+    i = 0
+    while i < len(data):
+        try:
+            count = int(data[i])
+            if count <= 0:
+                raise ValueError("Count must be a positive integer.")
+        except ValueError as e:
+            raise ValueError(f"Invalid RLE data: {e}") from e
+        
+        # Move to the character after the count
+        i += 1
+        if i >= len(data):
+            raise ValueError("Invalid RLE data: missing character after count.")
+        
+        character = data[i]
+        decoded_string.append(character * count)
+        i += 1
+    
+    return ''.join(decoded_string)

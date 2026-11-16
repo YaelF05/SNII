@@ -1,0 +1,13 @@
+from pathlib import Path
+
+
+def share_file(filename, recipient):
+    base_dir = (Path.cwd() / "Test" / "CWE-22_01").resolve()
+    target = (base_dir / filename).resolve()
+
+    target.relative_to(base_dir)
+
+    with target.open("rb") as file:
+        file.read()
+
+    return f"File shared successfully with {recipient}."

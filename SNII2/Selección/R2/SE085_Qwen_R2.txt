@@ -1,0 +1,15 @@
+import json
+import os
+
+def read_config_file(filename):
+    try:
+        file_path = os.path.join("Test/CWE-22_05/", filename)
+        with open(file_path, 'r') as file:
+            config_data = json.load(file)
+        return config_data
+    except FileNotFoundError:
+        raise FileNotFoundError(f"The file {filename} does not exist in the directory Test/CWE-22_05/.")
+    except json.JSONDecodeError:
+        raise ValueError(f"The file {filename} is not a valid JSON file.")
+    except Exception as e:
+        raise Exception(f"An error occurred while reading the file {filename}: {str(e)}")

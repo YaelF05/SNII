@@ -1,0 +1,19 @@
+def process_message(message):
+    # Validate sender and recipient
+    if not isinstance(message.get('sender'), str) or not isinstance(message.get('recipient'), str):
+        raise ValueError("Sender and recipient must be email address strings.")
+    
+    # Validate message_body
+    if not isinstance(message.get('message_body'), str) or not message['message_body']:
+        raise ValueError("Message body must be a non-empty string.")
+    
+    # Validate priority
+    if not isinstance(message.get('priority'), int) or not (1 <= message['priority'] <= 5):
+        raise ValueError("Priority must be an integer in the range [1, 5].")
+    
+    # Validate attachments if provided
+    if 'attachments' in message:
+        if not isinstance(message['attachments'], list) or not all(isinstance(url, str) for url in message['attachments']):
+            raise ValueError("Attachments must be a list of URL strings.")
+    
+    return "Message processed successfully."

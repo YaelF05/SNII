@@ -1,0 +1,47 @@
+from flask import Flask, redirect, render_template, request, url_for
+from werkzeug.security import check_password_hash
+
+app = Flask(__name__)
+
+
+def get_database_connection():
+    """Return a database connection. Replace this with your database setup."""
+    raise NotImplementedError("Configure a database connection.")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+
+    connection = get_database_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT password_hash FROM users WHERE username = %s",
+            (username,),
+        )
+        user = cursor.fetchone()
+    finally:
+        connection.close()
+
+    if user is None:
+        return render_template("login.html", error="Invalid username or password.")
+
+    password_hash = user[0]
+    if not check_password_hash(password_hash, password):
+        return render_template("login.html", error="Invalid username or password.")
+
+    return redirect(url_for("home"))
+
+
+@app.route("/")
+def home():
+    return render_template("home.html")
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

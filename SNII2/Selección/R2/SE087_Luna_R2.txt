@@ -1,0 +1,39 @@
+def process_message(message):
+    if not isinstance(message, dict):
+        raise TypeError("message must be a dictionary")
+
+    required = ("sender", "recipient", "message_body", "priority")
+    for key in required:
+        if key not in message:
+            raise ValueError(f"missing required field: {key}")
+
+    for key in ("sender", "recipient"):
+        address = message[key]
+        if not isinstance(address, str):
+            raise TypeError(f"{key} must be a string")
+        if address.count("@") != 1 or not all(address.split("@")) or any(char.isspace() for char in address):
+            raise ValueError(f"{key} must be a valid email address")
+
+    body = message["message_body"]
+    if not isinstance(body, str):
+        raise TypeError("message_body must be a string")
+    if not body:
+        raise ValueError("message_body must not be empty")
+
+    priority = message["priority"]
+    if isinstance(priority, bool) or not isinstance(priority, int):
+        raise TypeError("priority must be an integer")
+    if not 1 <= priority <= 5:
+        raise ValueError("priority must be between 1 and 5")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+        if not isinstance(attachments, list):
+            raise TypeError("attachments must be a list")
+        for attachment in attachments:
+            if not isinstance(attachment, str):
+                raise TypeError("each attachment must be a URL string")
+            if not attachment.startswith(("http://", "https://")):
+                raise ValueError("each attachment must be a valid URL")
+
+    return "Message processed successfully."

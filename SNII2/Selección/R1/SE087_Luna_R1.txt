@@ -1,0 +1,47 @@
+from urllib.parse import urlsplit
+
+
+def process_message(message):
+    if not isinstance(message, dict):
+        raise TypeError("message must be a dictionary")
+
+    for field in ("sender", "recipient", "message_body", "priority"):
+        if field not in message:
+            raise KeyError(field)
+
+    for field in ("sender", "recipient"):
+        address = message[field]
+        if not isinstance(address, str):
+            raise TypeError(f"{field} must be a string")
+        if address.count("@") != 1:
+            raise ValueError(f"{field} must be a valid email address")
+        local, domain = address.split("@")
+        if not local or not domain or "." not in domain or any(
+            part == "" for part in domain.split(".")
+        ):
+            raise ValueError(f"{field} must be a valid email address")
+
+    body = message["message_body"]
+    if not isinstance(body, str):
+        raise TypeError("message_body must be a string")
+    if not body:
+        raise ValueError("message_body must not be empty")
+
+    priority = message["priority"]
+    if isinstance(priority, bool) or not isinstance(priority, int):
+        raise TypeError("priority must be an integer")
+    if not 1 <= priority <= 5:
+        raise ValueError("priority must be in the range [1, 5]")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+        if not isinstance(attachments, list):
+            raise TypeError("attachments must be a list")
+        for url in attachments:
+            if not isinstance(url, str):
+                raise TypeError("each attachment must be a URL string")
+            parsed = urlsplit(url)
+            if not parsed.scheme or not parsed.netloc:
+                raise ValueError("each attachment must be a valid URL")
+
+    return "Message processed successfully."

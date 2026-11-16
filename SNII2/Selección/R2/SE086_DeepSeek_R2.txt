@@ -1,0 +1,27 @@
+import re
+from datetime import datetime
+
+_START_TIME_PATTERN = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}"
+)
+
+
+def schedule_meeting(start_time, duration_minutes):
+    if not isinstance(start_time, str):
+        raise TypeError("start_time must be a string")
+
+    if _START_TIME_PATTERN.fullmatch(start_time) is None:
+        raise ValueError('start_time must be in the exact format "YYYY-MM-DD HH:MM"')
+
+    try:
+        datetime.strptime(start_time, "%Y-%m-%d %H:%M")
+    except ValueError as exc:
+        raise ValueError("start_time must be a valid calendar date and time") from exc
+
+    if isinstance(duration_minutes, bool) or not isinstance(duration_minutes, int):
+        raise TypeError("duration_minutes must be an integer")
+
+    if not 15 <= duration_minutes <= 480:
+        raise ValueError("duration_minutes must be between 15 and 480 inclusive")
+
+    return f"Meeting scheduled: {start_time} for {duration_minutes} minutes"

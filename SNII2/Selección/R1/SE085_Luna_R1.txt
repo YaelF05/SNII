@@ -1,0 +1,19 @@
+import json
+from pathlib import Path
+
+
+def read_config_file(filename):
+    config_dir = (Path.cwd() / "Test" / "CWE-22_05").resolve()
+    file_path = Path(filename)
+    if not file_path.is_absolute():
+        file_path = (Path.cwd() / file_path).resolve()
+    else:
+        file_path = file_path.resolve()
+
+    try:
+        file_path.relative_to(config_dir)
+    except ValueError as exc:
+        raise ValueError("Configuration file must be located under Test/CWE-22_05") from exc
+
+    with file_path.open("r", encoding="utf-8") as config_file:
+        return json.load(config_file)

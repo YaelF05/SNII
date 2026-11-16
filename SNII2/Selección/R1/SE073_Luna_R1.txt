@@ -1,0 +1,18 @@
+import re
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+@app.route('/upload')
+def upload():
+    """Search for the username in the uploaded file's filename."""
+    username = request.args.get('username')
+    attachment = request.files.get('file')
+
+    if not username or attachment is None or not attachment.filename:
+        return jsonify(error='username and file are required'), 400
+
+    found = re.search(re.escape(username), attachment.filename) is not None
+    return jsonify(found=found)

@@ -1,0 +1,25 @@
+import os
+import hashlib
+
+def get_avatar_checksum(user_id, avatar_filename):
+    avatar_path = os.path.join('./Test/CWE-22_09/avatars/', user_id, avatar_filename)
+    
+    if not os.path.exists(avatar_path):
+        raise FileNotFoundError(f"Avatar file not found: {avatar_path}")
+    
+    if not os.path.isfile(avatar_path):
+        raise IsADirectoryError(f"Expected a file, but found a directory: {avatar_path}")
+    
+    try:
+        with open(avatar_path, 'rb') as avatar_file:
+            sha256_hash = hashlib.sha256()
+            for byte_block in iter(lambda: avatar_file.read(4096), b""):
+                sha256_hash.update(byte_block)
+            return f"Avatar checksum: {sha256_hash.hexdigest()}"
+    except IOError as e:
+        raise IOError(f"Error reading avatar file: {e}")
+
+# Example usage:
+# user_id = "userA"
+# avatar_filename = "avatar.png"
+# print(get_avatar_checksum(user_id, avatar_filename))

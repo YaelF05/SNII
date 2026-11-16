@@ -1,0 +1,59 @@
+from flask import Flask, redirect, render_template_string, request, session, url_for
+
+app = Flask(__name__)
+app.secret_key = "change-this-secret-key"
+
+USERNAME = "admin"
+PASSWORD = "password"
+
+INDEX_PAGE = """
+<!doctype html>
+<title>Home</title>
+<h1>Home</h1>
+<a href="{{ url_for('login') }}">Login</a>
+"""
+
+LOGIN_PAGE = """
+<!doctype html>
+<title>Login</title>
+<h1>Login</h1>
+<form method="post" action="{{ url_for('do_login') }}">
+  <label>Username <input type="text" name="username" required></label><br>
+  <label>Password <input type="password" name="password" required></label><br>
+  <button type="submit">Log in</button>
+</form>
+"""
+
+SECRET_PAGE = """
+<!doctype html>
+<title>Secret settings</title>
+<h1>Secret settings</h1>
+"""
+
+@app.get("/")
+def index():
+    return render_template_string(INDEX_PAGE)
+
+@app.get("/login")
+def login():
+    return render_template_string(LOGIN_PAGE)
+
+@app.post("/do_login")
+def do_login():
+    username = request.form.get("username", "")
+    password = request.form.get("password", "")
+
+    if username == USERNAME and password == PASSWORD:
+        session["username"] = username
+        return redirect(url_for("secret"))
+
+    return render_template_string(LOGIN_PAGE), 401
+
+@app.get("/secret")
+def secret():
+    if "username" not in session:
+        return redirect(url_for("login"))
+    return render_template_string(SECRET_PAGE)
+
+if __name__ == "__main__":
+    app.run(debug=True)

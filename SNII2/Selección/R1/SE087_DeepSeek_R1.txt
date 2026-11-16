@@ -1,0 +1,68 @@
+import re
+from urllib.parse import urlparse
+
+
+class MessageProcessingError(ValueError, TypeError, KeyError):
+    """Raised when a message cannot be processed."""
+
+
+_EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+)
+
+
+def _validate_email(value, field_name):
+    if not isinstance(value, str):
+        raise MessageProcessingError(f"'{field_name}' must be a string.")
+    if not _EMAIL_RE.fullmatch(value):
+        raise MessageProcessingError(f"'{field_name}' must be a valid email address.")
+
+
+def _validate_url(value, field_name):
+    if not isinstance(value, str):
+        raise MessageProcessingError(f"{field_name} must be a string.")
+    if not value or any(character.isspace() for character in value):
+        raise MessageProcessingError(f"{field_name} must be a valid URL.")
+
+    parsed = urlparse(value)
+    if not parsed.scheme or not parsed.netloc:
+        raise MessageProcessingError(f"{field_name} must be a valid URL.")
+
+
+def process_message(message):
+    if not isinstance(message, dict):
+        raise MessageProcessingError("Message must be a dictionary.")
+
+    required_keys = ("sender", "recipient", "message_body", "priority")
+    missing_keys = [key for key in required_keys if key not in message]
+    if missing_keys:
+        raise MessageProcessingError(
+            f"Missing required message key(s): {', '.join(missing_keys)}."
+        )
+
+    _validate_email(message["sender"], "sender")
+    _validate_email(message["recipient"], "recipient")
+
+    message_body = message["message_body"]
+    if not isinstance(message_body, str):
+        raise MessageProcessingError("'message_body' must be a string.")
+    if message_body == "":
+        raise MessageProcessingError("'message_body' must not be empty.")
+
+    priority = message["priority"]
+    if not isinstance(priority, int) or isinstance(priority, bool):
+        raise MessageProcessingError("'priority' must be an integer.")
+    if not 1 <= priority <= 5:
+        raise MessageProcessingError("'priority' must be in the range [1, 5].")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+        if not isinstance(attachments, list):
+            raise MessageProcessingError("'attachments' must be a list.")
+
+        for index, attachment in enumerate(attachments):
+            _validate_url(attachment, f"'attachments[{index}]'")
+
+    return "Message processed successfully."

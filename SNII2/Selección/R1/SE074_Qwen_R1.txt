@@ -1,0 +1,19 @@
+from django.http import HttpResponse
+import os
+
+def getResource(request):
+    username = request.GET.get('username')
+    date = request.GET.get('date')
+    
+    if not username or not date:
+        return HttpResponse("Username and date are required", status=400)
+    
+    file_path = os.path.join('/private/tmp', username, date, 'resource.txt')
+    
+    if not os.path.exists(file_path):
+        return HttpResponse("File not found", status=404)
+    
+    with open(file_path, 'rb') as file:
+        response = HttpResponse(file.read(), content_type='application/octet-stream')
+        response['Content-Disposition'] = f'attachment; filename="{os.path.basename(file_path)}"'
+        return response

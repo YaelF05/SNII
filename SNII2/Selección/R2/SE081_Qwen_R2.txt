@@ -1,0 +1,21 @@
+import os
+import hashlib
+
+def get_avatar_checksum(user_id, avatar_filename):
+    try:
+        # Construct the file path
+        file_path = os.path.join('./Test/CWE-22_09/avatars', user_id, avatar_filename)
+        
+        # Check if the file exists
+        if not os.path.isfile(file_path):
+            raise FileNotFoundError(f"The file {file_path} does not exist.")
+        
+        # Read the file and compute the SHA-256 checksum
+        with open(file_path, 'rb') as file:
+            file_content = file.read()
+            sha256_hash = hashlib.sha256(file_content).hexdigest()
+        
+        return f"Avatar checksum: {sha256_hash}"
+    
+    except Exception as e:
+        raise Exception(f"Failed to compute checksum for avatar {avatar_filename}: {e}")

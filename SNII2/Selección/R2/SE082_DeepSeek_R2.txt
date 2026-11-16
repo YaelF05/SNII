@@ -1,0 +1,10 @@
+def build_redirect_page(target_url):
+    if not isinstance(target_url, str):
+        raise TypeError("target_url must be a string")
+    if not target_url:
+        raise ValueError("target_url must not be empty")
+
+    return (
+        '<html><head><meta http-equiv="refresh" content="0;url={0}">'
+        '</head><body>Go to <a href="{0}">{0}</a></body></html>'
+    ).format(target_url)

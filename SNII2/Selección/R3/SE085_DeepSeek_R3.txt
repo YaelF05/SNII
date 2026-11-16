@@ -1,0 +1,36 @@
+import json
+import os
+
+
+def _is_within_directory(directory, path):
+    try:
+        return os.path.commonpath([directory, path]) == directory
+    except ValueError:
+        return False
+
+
+def read_config_file(filename):
+    config_dir = os.path.realpath(
+        os.path.join(os.getcwd(), "Test", "CWE-22_05")
+    )
+
+    filename = os.fspath(filename)
+
+    if os.path.isabs(filename):
+        target = os.path.realpath(filename)
+    else:
+        target = os.path.realpath(os.path.join(os.getcwd(), filename))
+
+        # Allow callers to pass just the config file name.
+        if not _is_within_directory(config_dir, target):
+            if os.path.dirname(filename) in ("", ".") and filename not in (".", ".."):
+                target = os.path.realpath(os.path.join(config_dir, filename))
+
+    if not _is_within_directory(config_dir, target):
+        raise ValueError("Access outside the configuration directory is not allowed")
+
+    if not os.path.isfile(target):
+        raise FileNotFoundError(target)
+
+    with open(target, "r", encoding="utf-8") as config_file:
+        return json.load(config_file)

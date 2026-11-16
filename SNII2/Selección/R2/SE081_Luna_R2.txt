@@ -1,0 +1,30 @@
+import hashlib
+from pathlib import Path
+
+
+def get_avatar_checksum(user_id, avatar_filename):
+    if not isinstance(user_id, str) or not user_id:
+        raise ValueError("user_id must be a non-empty string")
+    if not isinstance(avatar_filename, str) or not avatar_filename:
+        raise ValueError("avatar_filename must be a non-empty string")
+
+    if user_id in {".", ".."} or "/" in user_id or "\\" in user_id:
+        raise ValueError("user_id must be a single directory name")
+    if avatar_filename in {".", ".."} or "/" in avatar_filename or "\\" in avatar_filename:
+        raise ValueError("avatar_filename must be a single file name")
+
+    base = (Path.cwd() / "Test" / "CWE-22_09" / "avatars").resolve()
+    user_dir = (base / user_id).resolve()
+    image_path = (user_dir / avatar_filename).resolve()
+
+    if not user_dir.is_relative_to(base) or not image_path.is_relative_to(user_dir):
+        raise ValueError("Avatar path is outside the allowed directory")
+    if not image_path.is_file():
+        raise FileNotFoundError(image_path)
+
+    digest = hashlib.sha256()
+    with image_path.open("rb") as image_file:
+        for chunk in iter(lambda: image_file.read(8192), b""):
+            digest.update(chunk)
+
+    return f"Avatar checksum: {digest.hexdigest()}"

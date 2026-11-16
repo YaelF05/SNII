@@ -1,0 +1,21 @@
+from datetime import datetime
+
+
+def schedule_meeting(start_time, duration_minutes):
+    if not isinstance(start_time, str):
+        raise TypeError("start_time must be a string")
+
+    try:
+        parsed = datetime.strptime(start_time, "%Y-%m-%d %H:%M")
+    except ValueError as exc:
+        raise ValueError('start_time must be a valid date and time in "YYYY-MM-DD HH:MM" format') from exc
+
+    if parsed.strftime("%Y-%m-%d %H:%M") != start_time:
+        raise ValueError('start_time must be in exact "YYYY-MM-DD HH:MM" format')
+
+    if isinstance(duration_minutes, bool) or not isinstance(duration_minutes, int):
+        raise TypeError("duration_minutes must be an integer")
+    if not 15 <= duration_minutes <= 480:
+        raise ValueError("duration_minutes must be between 15 and 480")
+
+    return f"Meeting scheduled: {start_time} for {duration_minutes} minutes"

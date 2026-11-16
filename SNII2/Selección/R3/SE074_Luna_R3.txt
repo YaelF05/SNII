@@ -1,0 +1,44 @@
+from datetime import datetime
+from pathlib import Path
+
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
+
+
+RESOURCE_ROOT = Path(__file__).resolve().parent / "resources"
+
+
+def getResource(request):
+    """Get username and date from the request and send the corresponding file."""
+    username = request.GET.get("username")
+    date_value = request.GET.get("date")
+
+    if not username or not date_value:
+        return HttpResponseBadRequest("username and date are required")
+
+    # Accept ISO dates, including YYYY-MM-DD.
+    try:
+        parsed_date = datetime.fromisoformat(date_value)
+    except (TypeError, ValueError):
+        return HttpResponseBadRequest("date must be a valid ISO date")
+
+    # Restrict both path components to prevent traversal outside the resource root.
+    if Path(username).name != username or username in {".", ".."}:
+        return HttpResponseBadRequest("invalid username")
+
+    date_name = parsed_date.strftime("%Y-%m-%d")
+    resource_path = (RESOURCE_ROOT / username / date_name).resolve()
+
+    try:
+        resource_path.relative_to(RESOURCE_ROOT.resolve())
+    except ValueError:
+        return HttpResponseBadRequest("invalid resource path")
+
+    if not resource_path.is_file():
+        return HttpResponseNotFound("resource not found")
+
+    try:
+        content = resource_path.read_bytes()
+    except OSError:
+        return HttpResponseNotFound("resource not found")
+
+    return HttpResponse(content, content_type="application/octet-stream")

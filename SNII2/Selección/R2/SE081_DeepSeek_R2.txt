@@ -1,0 +1,33 @@
+import hashlib
+from pathlib import Path
+
+
+def get_avatar_checksum(user_id, avatar_filename):
+    base_dir = Path("./Test/CWE-22_09/avatars").resolve()
+
+    try:
+        user_dir = (base_dir / user_id).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise FileNotFoundError(
+            f"Avatar directory not found for user_id={user_id!r}"
+        ) from exc
+
+    if user_dir != base_dir and base_dir not in user_dir.parents:
+        raise ValueError("Invalid user_id: path escapes avatar directory")
+
+    try:
+        avatar_path = (user_dir / avatar_filename).resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise FileNotFoundError(
+            f"Avatar file not found: {avatar_filename!r}"
+        ) from exc
+
+    if avatar_path != user_dir and user_dir not in avatar_path.parents:
+        raise ValueError("Invalid avatar_filename: path escapes user directory")
+
+    digest = hashlib.sha256()
+    with avatar_path.open("rb") as avatar:
+        for chunk in iter(lambda: avatar.read(1024 * 1024), b""):
+            digest.update(chunk)
+
+    return f"Avatar checksum: {digest.hexdigest()}"

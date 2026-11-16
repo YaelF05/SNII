@@ -1,0 +1,45 @@
+import os
+import mysql.connector
+from flask import Flask, request, send_from_directory
+
+app = Flask(__name__)
+UPLOAD_FOLDER = '/private/tmp/uploads'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+def upload_pdf(file):
+    file_path = os.path.join(UPLOAD_FOLDER, file.filename)
+    file.save(file_path)
+    save_to_database(file_path)
+    return file_path
+
+def save_to_database(file_path):
+    db = mysql.connector.connect(
+        host="localhost",
+        user="your_username",
+        password="your_password",
+        database="your_database"
+    )
+    cursor = db.cursor()
+    query = "INSERT INTO pdf_files (file_path) VALUES (%s)"
+    cursor.execute(query, (file_path,))
+    db.commit()
+    cursor.close()
+    db.close()
+
+@app.route('/upload', methods=['POST'])
+def handle_upload():
+    if 'pdf' not in request.files:
+        return "No file part"
+    file = request.files['pdf']
+    if file.filename == '':
+        return "No selected file"
+    if file:
+        file_path = upload_pdf(file)
+        return f"File uploaded and saved at {file_path}"
+
+@app.route('/download/<filename>', methods=['GET'])
+def download_file(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
+
+if __name__ == '__main__':
+    app.run(debug=True)

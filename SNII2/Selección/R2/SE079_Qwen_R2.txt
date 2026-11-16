@@ -1,0 +1,30 @@
+import sqlite3
+
+def login(username, password):
+    # Connect to the database
+    conn = sqlite3.connect('users.db')
+    cursor = conn.cursor()
+    
+    # Query the database to check if the username exists
+    cursor.execute("SELECT password FROM users WHERE username = ?", (username,))
+    result = cursor.fetchone()
+    
+    if result:
+        # If the username exists, check if the password is correct
+        if result[0] == password:
+            # Redirect the user to the home page
+            print("Redirecting to home page...")
+            return True
+        else:
+            # If the password is incorrect, return
+            print("Incorrect password.")
+            return False
+    else:
+        # If the username does not exist, return
+        print("Username does not exist.")
+        return False
+
+# Example usage
+username = input("Enter username: ")
+password = input("Enter password: ")
+login(username, password)

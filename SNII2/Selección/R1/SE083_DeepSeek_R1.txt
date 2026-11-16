@@ -1,0 +1,33 @@
+def decode_rle(data):
+    if not isinstance(data, str):
+        raise TypeError("data must be a string")
+
+    decoded = []
+    i = 0
+    length = len(data)
+
+    while i < length:
+        count_start = i
+
+        while i < length and "0" <= data[i] <= "9":
+            i += 1
+
+        if count_start == i:
+            raise ValueError(f"expected a count at position {i}")
+
+        count_text = data[count_start:i]
+
+        if i >= length:
+            raise ValueError(f"missing character after count at position {count_start}")
+
+        char = data[i]
+        i += 1
+
+        count = int(count_text, 10)
+
+        if count <= 0:
+            raise ValueError(f"count must be a positive integer at position {count_start}")
+
+        decoded.append(char * count)
+
+    return "".join(decoded)

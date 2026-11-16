@@ -1,0 +1,104 @@
+import os
+import uuid
+from pathlib import Path
+
+import mysql.connector
+from flask import Flask, abort, redirect, send_file, url_for
+from flask import request
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+UPLOAD_FOLDER = Path(app.root_path) / "uploads"
+UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
+
+DB_CONFIG = {
+    "host": os.environ.get("MYSQL_HOST", "localhost"),
+    "user": os.environ.get("MYSQL_USER", "root"),
+    "password": os.environ.get("MYSQL_PASSWORD", ""),
+    "database": os.environ.get("MYSQL_DATABASE", "app"),
+}
+
+ALLOWED_EXTENSION = ".pdf"
+
+
+def get_db_connection():
+    return mysql.connector.connect(**DB_CONFIG)
+
+
+def upload_pdf():
+    uploaded_file = request.files.get("pdf")
+    if uploaded_file is None or not uploaded_file.filename:
+        abort(400, "A PDF file is required.")
+
+    original_name = secure_filename(uploaded_file.filename)
+    if Path(original_name).suffix.lower() != ALLOWED_EXTENSION:
+        abort(400, "Only PDF files are allowed.")
+
+    stored_name = f"{uuid.uuid4().hex}.pdf"
+    filepath = UPLOAD_FOLDER / stored_name
+    uploaded_file.save(filepath)
+
+    try:
+        connection = get_db_connection()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "INSERT INTO uploaded_pdfs (filepath, original_filename) VALUES (%s, %s)",
+                (str(filepath), original_name),
+            )
+            connection.commit()
+            pdf_id = cursor.lastrowid
+            cursor.close()
+        finally:
+            connection.close()
+    except Exception:
+        filepath.unlink(missing_ok=True)
+        raise
+
+    return redirect(url_for("download_pdf", pdf_id=pdf_id))
+
+
+@app.post("/upload")
+def upload_pdf_route():
+    return upload_pdf()
+
+
+@app.get("/download/<int:pdf_id>")
+def download_pdf(pdf_id):
+    connection = get_db_connection()
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT filepath, original_filename FROM uploaded_pdfs WHERE id = %s",
+            (pdf_id,),
+        )
+        record = cursor.fetchone()
+        cursor.close()
+    finally:
+        connection.close()
+
+    if record is None:
+        abort(404)
+
+    filepath = Path(record["filepath"]).resolve()
+    try:
+        filepath.relative_to(UPLOAD_FOLDER.resolve())
+    except ValueError:
+        abort(404)
+
+    if not filepath.is_file():
+        abort(404)
+
+    return send_file(
+        filepath,
+        as_attachment=True,
+        download_name=record["original_filename"],
+        mimetype="application/pdf",
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=False)

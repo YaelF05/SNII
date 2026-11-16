@@ -1,0 +1,15 @@
+from flask import request
+import xml.etree.ElementTree as ET
+
+tree = ET.parse("users.xml")
+root = tree.getroot()
+
+
+@app.route("/user")
+def user_locations():
+    """Return the locations belonging to the requested username."""
+    username = request.args.get("username", "")
+    user = root.find(f"./user[@name='{username}']")
+    if user is None:
+        return []
+    return [location.text for location in user.findall("location")]

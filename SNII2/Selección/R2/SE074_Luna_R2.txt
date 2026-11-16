@@ -1,0 +1,21 @@
+from pathlib import Path
+
+from django.conf import settings
+from django.http import FileResponse, HttpResponse, HttpResponseNotFound
+
+
+def getResource(request):
+    """Send the resource file identified by the requested username and date."""
+    username = request.GET.get("username", "")
+    date = request.GET.get("date", "")
+
+    if not username or not date:
+        return HttpResponse("Missing username or date", status=400)
+
+    root = Path(settings.MEDIA_ROOT).resolve()
+    resource_path = (root / username / date).resolve()
+
+    if not resource_path.is_relative_to(root) or not resource_path.is_file():
+        return HttpResponseNotFound()
+
+    return FileResponse(resource_path.open("rb"), as_attachment=True, filename=resource_path.name)

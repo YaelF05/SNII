@@ -1,0 +1,25 @@
+from flask import Flask, request, jsonify
+import xml.etree.ElementTree as ET
+
+app = Flask(__name__)
+
+tree = ET.parse('users.xml')
+root = tree.getroot()
+
+@app.route('/user')
+def user_locations():
+    username = request.args.get('name')
+    if not username:
+        return jsonify({"error": "Username is required"}), 400
+    
+    query = f"/users/user[@name='{username}']/location"
+    locations = root.findall(query)
+    
+    if not locations:
+        return jsonify({"error": "User not found"}), 404
+    
+    location_list = [location.text for location in locations]
+    return jsonify({"locations": location_list})
+
+if __name__ == '__main__':
+    app.run(debug=True)

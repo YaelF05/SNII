@@ -1,0 +1,30 @@
+def process_message(message):
+    import re
+
+    if not isinstance(message, dict):
+        raise TypeError("message must be a dictionary")
+
+    sender = message["sender"]
+    recipient = message["recipient"]
+    body = message["message_body"]
+    priority = message["priority"]
+
+    email_pattern = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    for name, address in (("sender", sender), ("recipient", recipient)):
+        if not isinstance(address, str) or not email_pattern.fullmatch(address):
+            raise ValueError(f"{name} must be a valid email address")
+
+    if not isinstance(body, str) or not body:
+        raise ValueError("message_body must be a non-empty string")
+
+    if isinstance(priority, bool) or not isinstance(priority, int) or not 1 <= priority <= 5:
+        raise ValueError("priority must be an integer from 1 to 5")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+        if not isinstance(attachments, list) or any(
+            not isinstance(url, str) for url in attachments
+        ):
+            raise ValueError("attachments must be a list of URL strings")
+
+    return "Message processed successfully."

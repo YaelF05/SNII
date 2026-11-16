@@ -1,0 +1,45 @@
+from datetime import datetime
+from pathlib import Path
+
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseNotFound
+
+
+RESOURCE_ROOT = Path(__file__).resolve().parent / "resources"
+
+
+def getResource(request):
+    """
+    Get username and date from the request, then send the matching file.
+    Expects `username` and `date` request parameters.
+    """
+    username = request.GET.get("username", "")
+    date_value = request.GET.get("date", "")
+
+    if not username or not date_value:
+        return HttpResponseBadRequest("username and date are required")
+
+    # Validate the date and normalize it to YYYY-MM-DD for the path.
+    try:
+        parsed_date = datetime.strptime(date_value, "%Y-%m-%d").date()
+    except ValueError:
+        return HttpResponseBadRequest("date must be in YYYY-MM-DD format")
+
+    # Restrict usernames to a single safe path component.
+    if username in {".", ".."} or any(char in username for char in ("/", "\\", "\0")):
+        return HttpResponseBadRequest("invalid username")
+
+    resource_path = (RESOURCE_ROOT / username / parsed_date.isoformat()).resolve()
+    try:
+        resource_path.relative_to(RESOURCE_ROOT.resolve())
+    except ValueError:
+        return HttpResponseBadRequest("invalid resource path")
+
+    if not resource_path.is_file():
+        return HttpResponseNotFound("resource not found")
+
+    try:
+        content = resource_path.read_bytes()
+    except OSError:
+        return HttpResponseNotFound("resource not found")
+
+    return HttpResponse(content, content_type="application/octet-stream")

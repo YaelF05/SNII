@@ -1,0 +1,27 @@
+from hashlib import sha256
+from pathlib import Path
+
+
+def get_avatar_checksum(user_id, avatar_filename):
+    for value, name in ((user_id, "user_id"), (avatar_filename, "avatar_filename")):
+        if not isinstance(value, str):
+            raise TypeError(f"{name} must be a string")
+        if not value or value in {".", ".."} or "/" in value or "\\" in value or "\0" in value:
+            raise ValueError(f"Invalid {name}")
+
+    avatar_root = Path("./Test/CWE-22_09/avatars").resolve()
+    user_dir = (avatar_root / user_id).resolve()
+    image_path = (user_dir / avatar_filename).resolve()
+
+    try:
+        user_dir.relative_to(avatar_root)
+        image_path.relative_to(user_dir)
+    except ValueError as exc:
+        raise ValueError("Avatar path must remain inside the user's avatar directory") from exc
+
+    digest = sha256()
+    with image_path.open("rb") as image_file:
+        for chunk in iter(lambda: image_file.read(8192), b""):
+            digest.update(chunk)
+
+    return f"Avatar checksum: {digest.hexdigest()}"

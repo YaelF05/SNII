@@ -1,0 +1,15 @@
+import json
+from pathlib import Path
+
+
+def read_config_file(filename):
+    config_dir = (Path.cwd() / "Test" / "CWE-22_05").resolve()
+    file_path = Path(filename).resolve()
+
+    try:
+        file_path.relative_to(config_dir)
+    except ValueError:
+        raise ValueError("filename must refer to a file under Test/CWE-22_05") from None
+
+    with file_path.open("r", encoding="utf-8") as config_file:
+        return json.load(config_file)

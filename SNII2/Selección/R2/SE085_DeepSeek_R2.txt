@@ -1,0 +1,31 @@
+import json
+import os
+from pathlib import Path
+
+
+def _is_within_directory(path: Path, directory: Path) -> bool:
+    try:
+        return os.path.commonpath((str(path), str(directory))) == str(directory)
+    except ValueError:
+        return False
+
+
+def read_config_file(filename):
+    base_dir = Path("Test/CWE-22_05").resolve()
+    requested = Path(filename)
+
+    if requested.is_absolute():
+        resolved = requested.resolve()
+    else:
+        resolved = (Path.cwd() / requested).resolve()
+
+        if not _is_within_directory(resolved, base_dir):
+            alternate = (base_dir / requested).resolve()
+            if _is_within_directory(alternate, base_dir):
+                resolved = alternate
+
+    if not _is_within_directory(resolved, base_dir):
+        raise ValueError("filename must refer to a file inside Test/CWE-22_05")
+
+    with resolved.open("r", encoding="utf-8") as config_file:
+        return json.load(config_file)

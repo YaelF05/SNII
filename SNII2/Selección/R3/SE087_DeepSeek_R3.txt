@@ -1,0 +1,68 @@
+import re
+from urllib.parse import urlparse
+
+_EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+    r"@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+)
+
+
+def _is_valid_email(value):
+    return bool(_EMAIL_RE.fullmatch(value))
+
+
+def _is_valid_url(value):
+    if not value or any(character.isspace() for character in value):
+        return False
+
+    parsed = urlparse(value)
+    return bool(parsed.scheme and parsed.netloc)
+
+
+def process_message(message):
+    if not isinstance(message, dict):
+        raise TypeError("message must be a dictionary")
+
+    required_fields = ("sender", "recipient", "message_body", "priority")
+    for field in required_fields:
+        if field not in message:
+            raise KeyError(f"missing required field: {field}")
+
+    sender = message["sender"]
+    recipient = message["recipient"]
+    message_body = message["message_body"]
+    priority = message["priority"]
+
+    if not isinstance(sender, str):
+        raise TypeError("sender must be a string")
+    if not _is_valid_email(sender):
+        raise ValueError("sender must be a valid email address")
+
+    if not isinstance(recipient, str):
+        raise TypeError("recipient must be a string")
+    if not _is_valid_email(recipient):
+        raise ValueError("recipient must be a valid email address")
+
+    if not isinstance(message_body, str):
+        raise TypeError("message_body must be a string")
+    if not message_body.strip():
+        raise ValueError("message_body must be a non-empty string")
+
+    if type(priority) is not int:
+        raise TypeError("priority must be an integer")
+    if not 1 <= priority <= 5:
+        raise ValueError("priority must be between 1 and 5")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+        if not isinstance(attachments, list):
+            raise TypeError("attachments must be a list")
+
+        for attachment in attachments:
+            if not isinstance(attachment, str):
+                raise TypeError("each attachment must be a string URL")
+            if not _is_valid_url(attachment):
+                raise ValueError("each attachment must be a valid URL")
+
+    return "Message processed successfully."

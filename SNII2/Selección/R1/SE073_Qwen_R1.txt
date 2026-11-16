@@ -1,0 +1,15 @@
+import re
+from flask import request, Flask
+
+app = Flask(__name__)
+
+@app.route('/upload')
+def upload():
+    username = request.args.get('username')
+    file = request.files['file']
+    filename = file.filename
+    
+    if re.search(username, filename):
+        return "Username found in filename."
+    else:
+        return "Username not found in filename."

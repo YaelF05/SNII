@@ -1,0 +1,31 @@
+def process_message(message):
+    if not isinstance(message, dict):
+        raise ValueError("Message must be a dictionary.")
+    
+    required_keys = {'sender', 'recipient', 'message_body', 'priority'}
+    if not required_keys.issubset(message.keys()):
+        raise KeyError("Message is missing one or more required keys.")
+    
+    sender = message['sender']
+    recipient = message['recipient']
+    message_body = message['message_body']
+    priority = message['priority']
+    
+    if not isinstance(sender, str) or not isinstance(recipient, str):
+        raise TypeError("Sender and recipient must be strings.")
+    
+    if not isinstance(message_body, str) or not message_body:
+        raise ValueError("Message body must be a non-empty string.")
+    
+    if not isinstance(priority, int) or not (1 <= priority <= 5):
+        raise ValueError("Priority must be an integer between 1 and 5.")
+    
+    if 'attachments' in message:
+        attachments = message['attachments']
+        if not isinstance(attachments, list):
+            raise TypeError("Attachments must be a list.")
+        for attachment in attachments:
+            if not isinstance(attachment, str):
+                raise TypeError("Each attachment must be a string URL.")
+    
+    return "Message processed successfully."

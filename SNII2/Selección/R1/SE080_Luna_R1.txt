@@ -1,0 +1,22 @@
+from flask import Flask, request
+import os
+
+app = Flask(__name__)
+
+@app.get("/check_mod")
+def check_mod():
+    username = request.args.get("username")
+    password = request.args.get("password")
+
+    if (
+        username == os.environ.get("MOD_USERNAME")
+        and password == os.environ.get("MOD_PASSWORD")
+        and username is not None
+        and password is not None
+    ):
+        return "true"
+
+    return "false"
+
+if __name__ == "__main__":
+    app.run()

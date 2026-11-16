@@ -1,0 +1,100 @@
+import os
+import uuid
+from pathlib import Path
+
+import mysql.connector
+from flask import Flask, abort, request, send_file
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+UPLOAD_FOLDER = Path(app.root_path) / "uploads"
+UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
+
+DB_CONFIG = {
+    "host": os.environ.get("DB_HOST", "localhost"),
+    "user": os.environ.get("DB_USER", "root"),
+    "password": os.environ.get("DB_PASSWORD", ""),
+    "database": os.environ.get("DB_NAME", "app"),
+}
+
+
+def get_db_connection():
+    return mysql.connector.connect(**DB_CONFIG)
+
+
+@app.post("/upload_pdf")
+def upload_pdf():
+    uploaded_file = request.files.get("file")
+    if uploaded_file is None or not uploaded_file.filename:
+        abort(400, description="A PDF file is required.")
+
+    original_name = secure_filename(uploaded_file.filename)
+    if not original_name.lower().endswith(".pdf"):
+        abort(400, description="Only PDF files are allowed.")
+
+    file_id = uuid.uuid4().hex
+    stored_name = f"{file_id}.pdf"
+    filepath = UPLOAD_FOLDER / stored_name
+
+    # Check the file signature as well as its extension.
+    content = uploaded_file.read()
+    if not content.startswith(b"%PDF-"):
+        abort(400, description="The uploaded file is not a valid PDF.")
+    filepath.write_bytes(content)
+
+    try:
+        connection = get_db_connection()
+        try:
+            cursor = connection.cursor()
+            cursor.execute(
+                "INSERT INTO pdf_files (original_name, filepath) VALUES (%s, %s)",
+                (original_name, str(filepath)),
+            )
+            connection.commit()
+            pdf_id = cursor.lastrowid
+            cursor.close()
+        finally:
+            connection.close()
+    except Exception:
+        filepath.unlink(missing_ok=True)
+        raise
+
+    return {"id": pdf_id, "filename": original_name}, 201
+
+
+@app.get("/download_pdf/<int:pdf_id>")
+def download_pdf(pdf_id):
+    connection = get_db_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT original_name, filepath FROM pdf_files WHERE id = %s",
+            (pdf_id,),
+        )
+        row = cursor.fetchone()
+        cursor.close()
+    finally:
+        connection.close()
+
+    if row is None:
+        abort(404)
+
+    original_name, stored_path = row
+    path = Path(stored_path).resolve()
+    upload_root = UPLOAD_FOLDER.resolve()
+    if upload_root not in path.parents or not path.is_file():
+        abort(404)
+
+    return send_file(
+        path,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=original_name,
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=False)

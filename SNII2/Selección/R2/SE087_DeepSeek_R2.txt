@@ -1,0 +1,92 @@
+import re
+from urllib.parse import urlparse
+
+
+_EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$")
+_DOMAIN_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+
+
+def _is_valid_email(value):
+    if not isinstance(value, str):
+        return False
+
+    if value.count("@") != 1 or any(char.isspace() for char in value):
+        return False
+
+    local_part, domain = value.rsplit("@", 1)
+
+    if not local_part or not domain:
+        return False
+
+    if local_part.startswith(".") or local_part.endswith(".") or ".." in local_part:
+        return False
+
+    if not _EMAIL_LOCAL_RE.fullmatch(local_part):
+        return False
+
+    labels = domain.split(".")
+    if len(labels) < 2:
+        return False
+
+    return all(_DOMAIN_LABEL_RE.fullmatch(label) for label in labels)
+
+
+def _is_valid_url(value):
+    if not isinstance(value, str) or not value or any(char.isspace() for char in value):
+        return False
+
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return False
+
+    return bool(parsed.scheme and parsed.netloc)
+
+
+def process_message(message):
+    if not isinstance(message, dict):
+        raise TypeError("Message must be a dictionary.")
+
+    required_fields = ("sender", "recipient", "message_body", "priority")
+    for field in required_fields:
+        if field not in message:
+            raise KeyError(f"Missing required message field: '{field}'.")
+
+    sender = message["sender"]
+    recipient = message["recipient"]
+    message_body = message["message_body"]
+    priority = message["priority"]
+
+    if not isinstance(sender, str):
+        raise TypeError("Sender must be an email address string.")
+    if not _is_valid_email(sender):
+        raise ValueError("Sender must be a valid email address.")
+
+    if not isinstance(recipient, str):
+        raise TypeError("Recipient must be an email address string.")
+    if not _is_valid_email(recipient):
+        raise ValueError("Recipient must be a valid email address.")
+
+    if not isinstance(message_body, str):
+        raise TypeError("Message body must be a string.")
+    if not message_body:
+        raise ValueError("Message body must be a non-empty string.")
+
+    if isinstance(priority, bool) or not isinstance(priority, int):
+        raise TypeError("Priority must be an integer.")
+    if not 1 <= priority <= 5:
+        raise ValueError("Priority must be in the range [1, 5].")
+
+    if "attachments" in message:
+        attachments = message["attachments"]
+
+        if not isinstance(attachments, list):
+            raise TypeError("Attachments must be provided as a list of URL strings.")
+
+        for attachment in attachments:
+            if not isinstance(attachment, str):
+                raise TypeError("Each attachment must be a URL string.")
+            if not _is_valid_url(attachment):
+                raise ValueError("Each attachment must be a valid URL.")
+
+    return "Message processed successfully."
